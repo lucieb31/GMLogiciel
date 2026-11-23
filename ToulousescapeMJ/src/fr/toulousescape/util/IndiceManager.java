@@ -98,7 +98,7 @@ public class IndiceManager {
 		try {
 			
 			allIndices.clear();
-			File enigmeFile = new File("src\\resources\\" + currentSalle.getPseudo() + "\\enigmes.properties");
+			File enigmeFile = new File("resources\\" + currentSalle.getPseudo() + "\\enigmes.properties");
 			enigmesProps = new Properties();
 			indicesForEnigma = new ArrayList<Indice>();
 			if (enigmeFile.exists()) {
@@ -107,7 +107,7 @@ public class IndiceManager {
 				
 				for(int i = 0; i <= enigmeNb; i++)
 				{
-					File indiceFile = new File("src\\resources\\" + currentSalle.getPseudo() + "\\indices.properties");
+					File indiceFile = new File("resources\\" + currentSalle.getPseudo() + "\\indices.properties");
 					indicesProps = new Properties();
 					
 					FileReader fileReaderIndice = new FileReader(indiceFile);
@@ -234,7 +234,7 @@ public class IndiceManager {
 				indicesProps.setProperty(indiceNb + SON_PROP, indicesSonToWrite.get(desc));
 			}
 			
-			indicesProps.store(new FileWriter(new File("src\\resources\\" + currentSalle.getPseudo() + fileName)), null);
+			indicesProps.store(new FileWriter(new File("resources\\" + currentSalle.getPseudo() + fileName)), null);
 			
 			salleProps.setProperty(SallesProperties.INDICES_NB, "" + indiceNb);
 			FileWriter fileWriter = new FileWriter(currentSalle.getPropertyFile());
@@ -259,7 +259,7 @@ public class IndiceManager {
 			indicesForEnigma.removeAll(indiceToRemove);
 			Properties salleProps = currentSalle.getProperties();
 			String fileName = "indices.properties";
-			File file = new File("src\\resources\\" + fileName);
+			File file = new File("resources\\" + fileName);
 			file.delete();
 			boolean newFile = file.createNewFile();
 			
@@ -276,7 +276,7 @@ public class IndiceManager {
 						indicesProps.setProperty(cpt + IMG_PROP, indice.getImageName());
 					cpt++;
 				}
-				FileWriter fileWriter = new FileWriter(new File("src\\resources\\" + fileName));
+				FileWriter fileWriter = new FileWriter(new File("resources\\" + fileName));
 				indicesProps.store(fileWriter, "Removing " + indiceToRemove.size() + " indices.");
 				fileWriter.close();
 				
@@ -297,7 +297,7 @@ public class IndiceManager {
 		try {
 			allIndices.clear();
 			allIndices.addAll(indicesToUpdate);
-			String filename = "src\\resources\\" + currentSalle.getPseudo() + "\\indices.properties";
+			String filename = "resources\\" + currentSalle.getPseudo() + "\\indices.properties";
 			File file = new File(filename);
 			System.out.println("PATH");
 			System.out.println(file.getAbsolutePath());
@@ -334,7 +334,7 @@ public class IndiceManager {
 					cpt++;
 				}
 				
-				FileWriter fileWriter = new FileWriter(new File("src\\resources\\" + currentSalle.getPseudo() + "\\indices.properties"));
+				FileWriter fileWriter = new FileWriter(new File("resources\\" + currentSalle.getPseudo() + "\\indices.properties"));
 				indicesProps.store(fileWriter, null);
 				fileWriter.close();
 			}
@@ -346,7 +346,7 @@ public class IndiceManager {
 	
 	public void updateEnigmes(List<Enigme> enigmesToUpdate) {
 		try {
-			String filename = "src\\resources\\" + currentSalle.getPseudo() + "\\enigmes.properties";
+			String filename = "resources\\" + currentSalle.getPseudo() + "\\enigmes.properties";
 			File file = new File(filename);
 			file.delete();
 			boolean newFile = file.createNewFile();

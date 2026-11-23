@@ -99,15 +99,15 @@ public class LoadProperties extends JDialog {
 
 	private void loadAllPropertiesFiles(String fileName) throws Exception {
 		// load atelier file
-		File file = new File("src\\resources\\" + fileName + ".properties");
+		File file = new File("resources\\" + fileName + ".properties");
 		allFiles.put(Atelier, file);
 
 //		// load dame rouge file
-//		file = new File("src\\resources\\" + SallesProperties.DAME_ROUGE + ".properties");
+//		file = new File("resources\\" + SallesProperties.DAME_ROUGE + ".properties");
 //		allFiles.put(DameRouge, file);
 //
 //		// load black circus file
-//		file = new File("src\\resources\\" + SallesProperties.CIRQUE + ".properties");
+//		file = new File("resources\\" + SallesProperties.CIRQUE + ".properties");
 //		allFiles.put(Cirque, file);
 	}
 }

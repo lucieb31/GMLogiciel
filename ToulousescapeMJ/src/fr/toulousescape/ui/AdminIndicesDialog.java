@@ -412,7 +412,7 @@ public class AdminIndicesDialog extends JDialog {
 
 	    if (returnVal == JFileChooser.APPROVE_OPTION) {
 	        File file = fc.getSelectedFile();
-	        String destinationPath = "src\\resources\\" + IndiceManager.indiceURL() + file.getName();
+	        String destinationPath = "resources\\" + IndiceManager.indiceURL() + file.getName();
 	        
 	        try {
 				Files.copy(file.toPath(), new File(destinationPath).toPath(), StandardCopyOption.REPLACE_EXISTING);

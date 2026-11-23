@@ -23,7 +23,7 @@ public class LoadConfig {
 	public LoadConfig()
 	{
 		try {
-			configFile = new File("src/resources/config.properties");
+			configFile = new File("resources/config.properties");
 			FileReader reader = new FileReader(configFile);
 			props = new Properties();
 			props.load(reader);

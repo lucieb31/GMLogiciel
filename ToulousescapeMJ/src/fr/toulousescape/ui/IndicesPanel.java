@@ -642,10 +642,10 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 		//
 		// MpegAudioFileReader mp = new MpegAudioFileReader();
 		// AudioInputStream audioFileFormat = mp.getAudioInputStream(new
-		// File("src\\resources\\portrait.mp3"));
+		// File("resources\\portrait.mp3"));
 		//// AudioInputStream audioInputStream =
 		// AudioSystem.getAudioInputStream(new
-		// File("src\\resources\\portrait.mp3"));
+		// File("resources\\portrait.mp3"));
 		// AudioFormat format = audioFileFormat.getFormat();
 		// AudioInputStream audioInputStream =
 		// AudioSystem.getAudioInputStream(new AudioFormat(
@@ -671,7 +671,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 		// }
 		//
 		//// InputStream in = (InputStream)new BufferedInputStream(new
-		// FileInputStream(new File("src\\resources\\portrait.mp3")));
+		// FileInputStream(new File("resources\\portrait.mp3")));
 		//// AdvancedPlayer advancedPlayer = new AdvancedPlayer(in);
 		//// advancedPlayer.play();
 		// } catch (UnsupportedAudioFileException | IOException |

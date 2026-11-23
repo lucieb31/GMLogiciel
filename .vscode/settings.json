@@ -1,0 +1,6 @@
+{
+    "[java]": {
+        "files.encoding": "windows1252"
+    },
+    "java.configuration.updateBuildConfiguration": "automatic"
+}

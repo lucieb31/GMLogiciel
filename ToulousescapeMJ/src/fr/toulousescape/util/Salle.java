@@ -56,9 +56,9 @@ public class Salle {
 			this.pseudo = pseudo;
 			name = salleName;
 			props = new Properties();
-			File salleFolder = new File("src\\resources\\"+pseudo);
+			File salleFolder = new File("resources\\"+pseudo);
 			salleFolder.mkdirs();
-			propertyFile = new File("src\\resources\\"+pseudo+".properties");
+			propertyFile = new File("resources\\"+pseudo+".properties");
 			propertyFile.createNewFile();
 		} catch (IOException e) {
 			e.printStackTrace();
