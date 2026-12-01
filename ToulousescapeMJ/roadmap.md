@@ -58,7 +58,7 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
     Un fichier déjà en UTF-8 n'est pas touché. Les postes de prod se convertissent donc d'eux-mêmes.
   - Vérification sur une **copie** des données TP et RT : après conversion, tous les fichiers sont en UTF-8 (`file`), et les accents des énigmes et des indices s'affichent correctement dans la fenêtre MJ et sur l'écran de la salle (« Session hors ligne »).
 
-  **B. Sources** 🟠 (remplace l'ancienne 5.3)
+  **B. Sources** 🟠 (remplace l'ancienne 6.3)
   - Convertir les fichiers `.java` de Cp1252 en UTF-8, en gardant les fins de ligne CRLF.
   - Passer `.settings/org.eclipse.core.resources.prefs` en UTF-8, ajouter `"files.encoding": "utf8"` aux réglages VS Code du projet, et vérifier que l'export du JAR depuis l'IDE utilise UTF-8.
   - Mettre à jour CLAUDE.md : commande `javac -encoding UTF-8` et suppression de l'avertissement sur le Cp1252.
@@ -271,16 +271,43 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   5. **Vérifier la migration** sur une copie des données réelles de chaque salle (TP, RT…), lancée en « Session hors ligne » : mêmes énigmes, indices, couleurs, musiques et écrans qu'avant.
   6. Supprimer le code `.properties` (et `SallesProperties`) une fois toutes les salles migrées.
 
-  **Ordre** : après 0.1 (racine configurable, pour tester sur des copies) et 4.8 (chemins centralisés). Idéalement après 5.2, avec des tests de non-régression sur `IndiceManager`. La 2.2 (perte du flag `.music` et de `indices.nb`) reste à faire avant, en version minimale : c'est un bug actif en prod, et la migration doit partir de données justes. La conversion en UTF-8 des fichiers de données (0.2) doit être faite avant, pour que la migration parte de fichiers dont l'encodage est connu.
+  **Ordre** : après 0.1 (racine configurable, pour tester sur des copies) et 4.8 (chemins centralisés). Idéalement après 6.2, avec des tests de non-régression sur `IndiceManager`. La 2.2 (perte du flag `.music` et de `indices.nb`) reste à faire avant, en version minimale : c'est un bug actif en prod, et la migration doit partir de données justes. La conversion en UTF-8 des fichiers de données (0.2) doit être faite avant, pour que la migration parte de fichiers dont l'encodage est connu.
 
-## Phase 5 : industrialisation
+## Phase 5 : refonte graphique et identité visuelle des salles
 
-- [ ] **5.1** 🟡 Build reproductible (Maven ou Gradle, ou au minimum un script) qui produit le JAR exécutable.
-- [ ] **5.2** 🟡 Tests unitaires pour `Chrono`, `IndiceManager` et `Session`, et tests des appels web contre le faux serveur.
-- [x] ~~**5.3** Migrer les sources en UTF-8~~ : déplacée dans la tâche 0.2.
-- [ ] **5.4** 🟡 Aligner la version de Java (l'Eclipse est configuré en 17, le CLAUDE.md parle de 21).
-- [ ] **5.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.4).
-- [ ] **5.6** 🟡 Vérifier avec le développeur du site que les webservices exigent une authentification (actuellement `wstescape` renvoie le nom et le téléphone du client sans jeton).
+Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'un coup d'œil** (couleur, nom, logo), pour éviter de se tromper de poste ou de salle. Le choix de la bibliothèque graphique se fera sur maquette.
+
+- [ ] **5.1** 🟠 Maquettes. Proposer 2 ou 3 maquettes interactives (pages HTML) de la fenêtre MJ, avec la même fenêtre déclinée pour 2 salles (par exemple TP et RT) :
+  - un bandeau d'en-tête aux couleurs de la salle (nom, logo, couleur d'accent), et le nom de la salle dans la barre de titre ;
+  - une réorganisation des zones (chrono, énigmes, indices, interactions, musique), qui tient compte de 2.7 (plus de boutons coupés) ;
+  - un rendu clair et un rendu sombre ;
+  - la façon dont une session de test est signalée (lien avec 0.6, `[TEST]`) ;
+  - en option : un aperçu des écrans de la salle (chrono et indice) aux couleurs de la salle.
+
+  Les maquettes servent à choisir la direction graphique et la bibliothèque (5.2).
+- [ ] **5.2** 🟠 Choisir la bibliothèque graphique, selon la maquette retenue :
+  - **FlatLaf** (recommandée a priori) : un thème moderne pour Swing (un seul JAR, ~1 Mo). Il s'applique au code existant sans le réécrire. Il offre des thèmes clair et sombre, une couleur d'accent réglable (donc une par salle), des icônes SVG nettes sur tous les écrans, et les bords arrondis. C'est le meilleur rapport gain / risque ;
+  - **JavaFX + AtlantaFX** : rendu plus moderne et animations, mais il faut réécrire tout le dossier `ui/` et ajouter une dépendance lourde. À n'envisager qu'après 4.7, qui sort la logique des classes Swing ;
+  - **Compose Multiplatform (Kotlin)** : très moderne, mais c'est un autre langage et une réécriture complète. Non recommandé.
+- [ ] **5.3** 🟠 Identité visuelle par salle :
+  - ajouter à la configuration de chaque salle une couleur principale, une couleur d'accent, un logo et un nom affiché (dans le JSON de 4.9, ou dans les `.properties` si 4.9 n'est pas faite) ;
+  - les appliquer à la fenêtre MJ (bandeau, accent, barre de titre, icône de la fenêtre et de la barre des tâches Windows) ;
+  - prévoir des valeurs par défaut pour une salle sans configuration graphique ;
+  - permettre de les modifier depuis le dialogue de la salle, avec un aperçu.
+- [ ] **5.4** 🟡 Appliquer la maquette retenue à la fenêtre MJ (mise en page, espacements, typographie). Dépend de 2.7 et, de préférence, de 4.7 (logique sortie de `ChronoPanel`).
+- [ ] **5.5** 🟡 Remplacer les icônes PNG de `tools/` par des icônes SVG, nettes avec la mise à l'échelle de Windows (125 %, 150 %). Vérifier le rendu sur les écrans des postes de salle.
+- [ ] **5.6** 🟡 Écrans de la salle (`RoomPanel`) : harmoniser avec l'identité de la salle (police, couleurs déjà configurables), sans toucher à la lisibilité du chrono et des indices pour les joueurs.
+
+  **Vérification** pour toute la phase : en « Session hors ligne », sur deux salles de test (TP et RT) côte à côte, la salle se reconnaît au premier coup d'œil, et toutes les fonctions MJ restent accessibles sans défilement sur la résolution des postes.
+
+## Phase 6 : industrialisation
+
+- [ ] **6.1** 🟡 Build reproductible (Maven ou Gradle, ou au minimum un script) qui produit le JAR exécutable.
+- [ ] **6.2** 🟡 Tests unitaires pour `Chrono`, `IndiceManager` et `Session`, et tests des appels web contre le faux serveur.
+- [x] ~~**6.3** Migrer les sources en UTF-8~~ : déplacée dans la tâche 0.2.
+- [ ] **6.4** 🟡 Aligner la version de Java (l'Eclipse est configuré en 17, le CLAUDE.md parle de 21).
+- [ ] **6.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.4).
+- [ ] **6.6** 🟡 Vérifier avec le développeur du site que les webservices exigent une authentification (actuellement `wstescape` renvoie le nom et le téléphone du client sans jeton).
 
 ---
 
