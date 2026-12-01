@@ -16,21 +16,24 @@ Il n'y a ni Maven ni Gradle : c'est un projet Eclipse, ouvert dans VS Code grâc
 # Compiler (depuis ToulousescapeMJ/)
 javac -encoding Cp1252 -cp "libs/*" -d bin $(find src -name "*.java")
 
-# Lancer : le répertoire de travail DOIT être ToulousescapeMJ/ (chemins relatifs, voir plus bas)
-java -cp "bin;libs/*" fr.toulousescape.Main
+# Lancer : le répertoire de travail DOIT être GMLogiciel/ (le parent), comme pour les JAR de prod,
+# car les chemins relatifs pointent vers GMLogiciel/resources/ (voir plus bas)
+cd .. && java -cp "ToulousescapeMJ/bin;ToulousescapeMJ/libs/*" fr.toulousescape.Main
 ```
 
 La livraison se fait sous forme de JAR exécutable (exemples : `../toulousescape_v31.1.jar`), exporté depuis l'IDE.
 
 ## Fichiers de données (hors git)
 
-Toutes les données sont lues et écrites via des **chemins relatifs codés en dur, avec des `\\` Windows**, sous `resources\` :
-- `resources/config.properties` : `first_start` et `salle.selected` (pseudo de la salle active), lus par `LoadConfig`.
-- `resources/<pseudo>.properties` : la configuration de la salle (clés définies dans `util/SallesProperties` : écrans, musiques, couleurs, sortie audio, nombre d'indices et d'énigmes).
-- `resources/<pseudo>/enigmes.properties` et `indices.properties` : énigmes et indices (clés indexées `<i>.desc`, `<i>.link`, …), plus les images et les MP3 des indices.
-- `resources/tools/` : les icônes de l'interface (`util/Images`).
+Toutes les données sont lues et écrites via des **chemins relatifs codés en dur, avec des `\\` Windows**, sous `resources\tools\` :
+- `resources/tools/config.properties` : `first_start` et `salle.selected` (pseudo de la salle active), lus par `LoadConfig`.
+- `resources/tools/<pseudo>.properties` : la configuration de la salle (clés définies dans `util/SallesProperties` : écrans, musiques, couleurs, sortie audio, nombre d'indices et d'énigmes).
+- `resources/tools/<pseudo>/enigmes.properties` et `indices.properties` : énigmes et indices (clés indexées `<i>.desc`, `<i>.link`, …), plus les images et les MP3 des indices et des musiques.
+- `resources/tools/*.png`, `DING.mp3`, `alarm.mp3` : les icônes de l'interface (`util/Images`) et les sons système.
 
-Le dossier `resources/` est résolu depuis le répertoire de lancement. Le jeu de données complet (`config.properties`, `TP`, `RT_test`…) est dans `GMLogiciel/resources/`, à côté des JAR ; `ToulousescapeMJ/resources/` ne contient que `tools/` et les logs. Ce sont des données propres à chaque poste ou salle, à ne pas versionner. Au premier lancement, il faut un `config.properties` contenant `first_start=true`, ce qui ouvre `ManageSalleDialog` pour créer la salle.
+`Player.play(x)` lit `resources\tools\` + `x`. Les musiques de salle sont donc passées sous la forme `<pseudo>\fichier.mp3`, et les sons système sous la forme `DING.mp3`.
+
+Le dossier `resources/` est résolu depuis le répertoire de lancement. Ce sont des données propres à chaque poste ou salle, à ne pas versionner. Au premier lancement, il faut un `config.properties` contenant `first_start=true`, ce qui ouvre `ManageSalleDialog` pour créer la salle.
 
 Les logs sont écrits dans `resources/LogicielGM_<date>.log` (`java.util.logging`, configuré dans `Main`).
 
@@ -49,12 +52,29 @@ Il n'y a pas d'injection de dépendances : [Main.java](src/fr/toulousescape/Main
 ### Appels au site web
 
 Ce sont des appels `HttpURLConnection` directs, codés dans les classes de l'interface, avec des réponses en JSON (org.json) :
-- `ChronoPanel` : GET `https://www.toulousescape.fr/process/wstescape?room=<pseudo>` récupère la session réservée.
-- `StopSessionDialog` : POST `.../process/wsend?room=<pseudo>` en fin de partie.
-- `PaymentDialog` : POST `.../process/wsupdate` pour le paiement.
-- `IndicesPanel` : POST `wsmod`, qui **pointe actuellement vers `http://localhost/toulousescape/...`** (l'URL de production est commentée).
+- `ChronoPanel` : GET `https://www.toulousescape.fr/process/wstescape?room=<pseudo>` récupère la session réservée. L'appel part sur clic du bouton de recherche de session, puis **automatiquement toutes les 2 s** (`scheduleAutoStartTimer`). Si la réponse indique `running=1`, l'application **clique elle-même sur Start**.
+- `StopSessionDialog` : POST `.../process/wsend?room=<pseudo>` en fin de partie. Il **écrit** les résultats, les indices et le commentaire sur la vraie session.
+- `PaymentDialog` : POST `.../process/wsupdate` pour le paiement. Il **écrit** les montants et le nombre de joueurs. Le dialogue s'ouvre tout seul quand un paiement est attendu.
+- `IndicesPanel` : POST `wsmod` (indices de type « fonction »), qui **pointe actuellement vers `http://localhost/toulousescape/...`** (l'URL de production est commentée). Cet appel ne fonctionne donc pas dans les JAR de prod.
 
-Ces appels touchent les vraies données de réservation et de paiement : ne pas les déclencher pendant des tests sans accord.
+Les URL de prod sont **codées en dur**. Il n'existe aucun interrupteur prod/test : lancer l'application revient à utiliser le vrai site.
+
+**Règle absolue : ne jamais tester les webservices de production.** Interdiction d'appeler toulousescape.fr (curl, scripts…) et interdiction de lancer l'application tant qu'elle pointe vers la prod. Les tests se font uniquement contre un serveur local ou un faux serveur, après avoir vérifié dans le code l'URL réellement utilisée. Toute modification du code des webservices doit être proposée et validée avant d'être faite. En cas de doute, demander.
+
+Bugs connus (non corrigés) :
+- `PaymentDialog.sendDataToWebsite` : `sessionMap.get("id") != "0"` compare des références. Le POST part donc même avec une session 0.
+- `ChronoPanel.getSessionFromWebsite` : le JSON est parsé avant le test `"nosession"`. Une `JSONException` est alors levée et le message « Merci de synchroniser une session » ne s'affiche jamais.
+- `ChronoPanel.getSessionFromWebsite` : l'id de session est extrait par `substring` et suppose que la réponse commence par `{"session":"<id>",`.
+
+Piste envisagée pour tester (non implémentée) : rendre l'URL de base configurable avec la prod par défaut, ajouter un faux serveur Java (`com.sun.net.httpserver.HttpServer`) qui journalise les requêtes reçues, et afficher `[TEST]` dans le titre de la fenêtre hors prod.
+
+## Roadmap : à relire avant toute modification
+
+[roadmap.md](roadmap.md) liste les améliorations à faire, par phase et par priorité. Il recense aussi les bugs connus ci-dessus.
+
+- **Avant chaque modification demandée**, relire `roadmap.md`. S'il reste des tâches plus prioritaires non cochées (une phase antérieure, ou une tâche 🔴 plus haut dans la même phase), le signaler à l'utilisatrice avant de commencer, puis la laisser décider.
+- **Après chaque implémentation**, cocher la tâche (`[x]`) et ajouter une ligne au tableau « Journal » (date, tâche, commit, note).
+- Les tâches marquées 🌐 touchent aux webservices : la règle absolue de la section précédente s'applique (proposer et faire valider avant de modifier, tester seulement contre le faux serveur de la phase 0).
 
 ## Git
 
