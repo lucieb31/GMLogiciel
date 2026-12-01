@@ -7,7 +7,7 @@ Feuille de route issue de l'analyse du code (novembre 2026). Elle est **relue av
 - On traite les phases dans l'ordre. Dans une phase, les tâches sont classées de la plus à la moins prioritaire.
 - **Webservices** (tâches marquées 🌐) : toute modification est proposée et validée avant d'être faite. On ne la teste jamais contre toulousescape.fr, uniquement contre le faux serveur de la phase 0 (voir CLAUDE.md).
 - Une tâche terminée est cochée `[x]`, avec la date et le commit.
-- Les sources sont en Cp1252 : conserver cet encodage.
+- Les sources sont en Cp1252 tant que la tâche 0.2 (passage en UTF-8) n'est pas faite : conserver cet encodage jusque-là.
 
 Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux webservices
 
@@ -15,7 +15,7 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
 ## Phase 0 : pouvoir lancer et tester le logiciel sans toucher la prod (prérequis de tout le reste)
 
-⚠️ **Avant 0.3 et 0.4, ne lancer l'application qu'en « Session hors ligne »** (exception de CLAUDE.md), sans jamais cliquer sur le bouton de recherche de session. Sinon, elle interroge le vrai site toutes les 2 s, clique seule sur Start si `running=1` et ouvre seule le dialogue de paiement.
+⚠️ **Avant 0.4 et 0.5, ne lancer l'application qu'en « Session hors ligne »** (exception de CLAUDE.md), sans jamais cliquer sur le bouton de recherche de session. Sinon, elle interroge le vrai site toutes les 2 s, clique seule sur Start si `running=1` et ouvre seule le dialogue de paiement.
 
 - [ ] **0.1** 🔴 Rendre configurable le dossier racine des données, pour pouvoir lancer le logiciel sur plusieurs salles de test (TP, RT…) avec la même organisation qu'en prod. Plan détaillé : `C:\Users\lucie\.claude\plans\je-souhaite-pouvoir-faire-shiny-swan-of-971b0168-5d2a-4c76-93c8-4a799689a39f.md` (local, hors git).
 
@@ -40,7 +40,34 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
   Vérification : compilation, puis `git diff` (seuls les chemins changent, Cp1252 et CRLF préservés).
 
-- [ ] **0.2** 🔴 Des logs exploitables pour débugger, **à faire juste après 0.1**. Aujourd'hui, en cas de problème en salle, on ne sait pas d'où il vient : les erreurs partent dans la console (56 `System.out`, 35 `printStackTrace`), invisible avec le JAR, et seules quelques classes reçoivent le logger `"MyLog"`.
+- [ ] **0.2** 🔴 Tout passer en UTF-8 : fichiers de données et sources. **À faire juste après 0.1.**
+
+  **Bug actif en prod.** Les postes tournent en Java 18 ou plus, où `FileReader` et `FileWriter` utilisent UTF-8 par défaut. Or les fichiers de données ont des encodages mélangés. Constaté dans `GMLogiciel/resources/` le 2026-12-01 :
+  - `TP/indices.properties`, `TP.properties` et `RT_test/RT/indices.properties` sont en Cp1252 ;
+  - `TP/enigmes.properties` est en UTF-8.
+
+  Les accents des fichiers Cp1252 sont donc lus en `�`, jusque sur les écrans des joueurs pour les indices. Et chaque sauvegarde depuis l'admin réécrit le fichier dans l'encodage par défaut.
+
+  **A. Fichiers de données** 🔴
+  - Lire et écrire tous les `.properties` avec un charset explicite, UTF-8 (`IndiceManager`, `Salle`, `LoadConfig`, `LoadProperties`, `Session`…).
+  - Au démarrage, convertir les fichiers existants :
+    - un fichier qui n'est pas de l'UTF-8 valide est lu comme du Cp1252, puis réécrit en UTF-8 ;
+    - une copie de l'original est gardée (`.cp1252.bak`) ;
+    - la conversion est journalisée.
+
+    Un fichier déjà en UTF-8 n'est pas touché. Les postes de prod se convertissent donc d'eux-mêmes.
+  - Vérification sur une **copie** des données TP et RT : après conversion, tous les fichiers sont en UTF-8 (`file`), et les accents des énigmes et des indices s'affichent correctement dans la fenêtre MJ et sur l'écran de la salle (« Session hors ligne »).
+
+  **B. Sources** 🟠 (remplace l'ancienne 5.3)
+  - Convertir les fichiers `.java` de Cp1252 en UTF-8, en gardant les fins de ligne CRLF.
+  - Passer `.settings/org.eclipse.core.resources.prefs` en UTF-8, ajouter `"files.encoding": "utf8"` aux réglages VS Code du projet, et vérifier que l'export du JAR depuis l'IDE utilise UTF-8.
+  - Mettre à jour CLAUDE.md : commande `javac -encoding UTF-8` et suppression de l'avertissement sur le Cp1252.
+  - Vérification : la compilation passe en UTF-8 ; dans `git diff --ignore-all-space`, seuls les caractères accentués changent ; les textes accentués de l'interface s'affichent correctement.
+  - À faire **avant 0.3** : la 0.3 modifie presque tous les fichiers (remplacement des `System.out`), et il vaut mieux qu'elle travaille directement en UTF-8.
+
+  **C. HTTP** 🌐🟠 : à faire avec 0.4 (voir cette tâche).
+
+- [ ] **0.3** 🔴 Des logs exploitables pour débugger, **à faire juste après 0.2**. Aujourd'hui, en cas de problème en salle, on ne sait pas d'où il vient : les erreurs partent dans la console (56 `System.out`, 35 `printStackTrace`), invisible avec le JAR, et seules quelques classes reçoivent le logger `"MyLog"`.
 
   **Fichiers de log** :
   - les écrire dans un dossier dédié, `ResourcePaths.ROOT + "logs/"` (aujourd'hui, ils sont à la racine de `resources/`, avec des `.lck` qui traînent) ;
@@ -68,9 +95,15 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
   Mettre à jour la section sur les logs de CLAUDE.md (emplacement, rétention, réglages).
 
   Vérification : lancer en « Session hors ligne », faire un tour complet (Start, indices, musique, Stop) et relire le log. Créer de faux fichiers de log datés de plus de 14 jours et vérifier qu'ils sont supprimés au lancement suivant.
-- [ ] **0.3** 🌐🔴 Rendre l'URL de base du site configurable (par exemple `site.url` dans `config.properties` de la racine, ou `-Dtoulousescape.siteUrl`), avec la prod par défaut. Remplacer les 4 URL codées en dur : `ChronoPanel`, `StopSessionDialog`, `PaymentDialog`, `IndicesPanel`. Les configurations de lancement de test pointent vers le faux serveur.
-- [ ] **0.4** 🔴 Créer un faux serveur Java (`com.sun.net.httpserver.HttpServer`) qui répond à `wstescape`, `wsend`, `wsupdate` et `wsmod` et journalise les requêtes reçues.
-- [ ] **0.5** 🟠 Afficher `[TEST]` dans le titre de la fenêtre MJ quand l'URL n'est pas celle de la prod.
+- [ ] **0.4** 🌐🔴 Rendre l'URL de base du site configurable (par exemple `site.url` dans `config.properties` de la racine, ou `-Dtoulousescape.siteUrl`), avec la prod par défaut. Remplacer les 4 URL codées en dur : `ChronoPanel`, `StopSessionDialog`, `PaymentDialog`, `IndicesPanel`. Les configurations de lancement de test pointent vers le faux serveur.
+
+  Dans la même tâche, l'encodage HTTP (point C de 0.2) :
+  - ajouter l'en-tête `Content-Type: application/x-www-form-urlencoded; charset=UTF-8` aux POST ;
+  - lire les réponses avec `new InputStreamReader(..., StandardCharsets.UTF_8)` dans `ChronoPanel`, `StopSessionDialog`, `PaymentDialog` et `IndicesPanel`.
+
+  À vérifier contre le faux serveur avec un nom, un commentaire et un déroulé d'indices accentués, dans les deux sens.
+- [ ] **0.5** 🔴 Créer un faux serveur Java (`com.sun.net.httpserver.HttpServer`) qui répond à `wstescape`, `wsend`, `wsupdate` et `wsmod` et journalise les requêtes reçues.
+- [ ] **0.6** 🟠 Afficher `[TEST]` dans le titre de la fenêtre MJ quand l'URL n'est pas celle de la prod.
 
 ## Phase 1 : fiabilité des données de session et de paiement
 
@@ -92,8 +125,8 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
 
 **Comportement voulu pour la pause :** la pause du chrono **ne met pas** la musique en pause, la musique continue. Un bouton de pause dédié à la musique pourra être ajouté plus tard (A7).
 
-- [ ] **A1** 🔴 Diagnostic audio, **à faire avec 0.2 ou juste après**, pour collecter des logs en salle pendant le reste du travail.
-  - S'appuyer sur le logger de 0.2. Pour chaque lecture, arrêt ou erreur, journaliser le fichier, la sortie audio, le nombre de lignes ouvertes et l'exception complète.
+- [ ] **A1** 🔴 Diagnostic audio, **à faire avec 0.3 ou juste après**, pour collecter des logs en salle pendant le reste du travail.
+  - S'appuyer sur le logger de 0.3. Pour chaque lecture, arrêt ou erreur, journaliser le fichier, la sortie audio, le nombre de lignes ouvertes et l'exception complète.
   - Afficher une alerte visible pour le MJ (« ⚠ son non joué ») avec un bouton Réessayer.
 - [ ] **A2** 🔴 Réécrire `Player` ([Player.java](src/fr/toulousescape/util/Player.java)) :
   - un objet par lecture, avec un drapeau d'arrêt vérifié dans la boucle de lecture ;
@@ -137,7 +170,7 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   - plus de 8 joueurs dans `PaymentDialog`.
 - [ ] **2.4** 🟡 Fermer une `RoomView` ne doit pas quitter le logiciel (`DO_NOTHING_ON_CLOSE` ou `DISPOSE_ON_CLOSE`). Fichier : [RoomView.java](src/fr/toulousescape/ui/RoomView.java)
 - [x] ~~**2.5** NPE sur « Musique suivante »~~ : déplacée dans la phase Audio (A4).
-- [ ] **2.6** 🟡 Vérifier l'encodage des `.properties` de données (`FileReader`/`FileWriter` utilisent le charset par défaut, UTF-8 depuis Java 18) et fixer un charset explicite.
+- [x] ~~**2.6** Encodage des `.properties`~~ : déplacée et détaillée dans la tâche 0.2.
 - [ ] **2.7** 🟠 Les boutons ne doivent plus être coupés quand il y a beaucoup d'indices (aujourd'hui, la dernière ligne n'est pas visible en entier).
 
   **Cause** : `FlowLayout` passe à la ligne mais calcule sa hauteur préférée sur une seule ligne. Le `BoxLayout` parent ne réserve donc pas la place des lignes suivantes. En plus, la fenêtre MJ est fixée à 800×800 sans barre de défilement ([MainView.java:58](src/fr/toulousescape/ui/MainView.java#L58)).
@@ -178,9 +211,9 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   **Ce qui existe aujourd'hui** : le mode (`special`) reçu du site sert seulement à afficher un préfixe ([ChronoPanel.java:725](src/fr/toulousescape/ui/ChronoPanel.java#L725)). **Il n'est pas envoyé à la clôture** : `wsend` transmet `session`, `clues`, `victory`, `remaining`, `bonus`, `flow`, `alert`, `discount` et `comment`, mais pas le mode ([StopSessionDialog.java:235-244](src/fr/toulousescape/ui/StopSessionDialog.java#L235-L244)). Le mode est aussi absent de `Session` : il reste dans le `sessionMap` de `ChronoPanel`, que `StopSessionDialog` ne reçoit pas.
 
   Prérequis :
-  - 0.3 et 0.4 (URL configurable et faux serveur), pour tester l'envoi ;
+  - 0.4 et 0.5 (URL configurable et faux serveur), pour tester l'envoi ;
   - 1.1 (ne pas perdre les résultats si `wsend` échoue) ;
-  - ✅ Nom du paramètre `wsend` confirmé le 2026-12-01 : `special`. Les valeurs sont celles du tableau des modes de 2.8 (vide, `D`, `A`, `B`, `N`, `S`). Le faux serveur (0.4) doit accepter `special` dans `wsend` et le journaliser.
+  - ✅ Nom du paramètre `wsend` confirmé le 2026-12-01 : `special`. Les valeurs sont celles du tableau des modes de 2.8 (vide, `D`, `A`, `B`, `N`, `S`). Le faux serveur (0.5) doit accepter `special` dans `wsend` et le journaliser.
 
   À faire (proposer le code et le faire valider avant de le modifier, règle 🌐) :
   - stocker le mode dans `Session`, rempli à la récupération de la session (et par le dialogue hors ligne de 2.8) et remis à zéro par `resetSession()` ;
@@ -210,7 +243,7 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   - `ToulousescapeLogger` vide, `GameMaster`, `initChangeTimePanel` ;
   - les gros blocs commentés et les imports `jdom2`.
 - [ ] **4.4** 🟡 Supprimer les JAR inutilisés de `libs/` et de `.classpath` (httpclient*, httpcore, httpmime, fluent-hc, vlcj*, jna*, json-lib, jdom*, commons-*, slf4j). Ne garder que `org.json`, `mp3spi`, `jl` et `tritonus-utils`. Garder vlcj et jna tant que le plan B audio (A9) n'est pas écarté.
-- [x] ~~**4.5** Logs~~ : remontée en priorité et détaillée dans la tâche 0.2.
+- [x] ~~**4.5** Logs~~ : remontée en priorité et détaillée dans la tâche 0.3.
 - [ ] **4.6** 🟡 Supplément par joueur : ne plus coder 30 € en dur, tenir compte de `price_category`.
 - [ ] **4.7** 🟡 Sortir la logique métier des classes Swing. `ChronoPanel` (826 lignes) mélange l'interface, la gestion des musiques (préambule, ambiance, début, éléments, fin), la récupération de session et le paiement. Extraire :
   - la gestion des musiques dans une classe dédiée (par exemple `MusicController`) ;
@@ -238,15 +271,15 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   5. **Vérifier la migration** sur une copie des données réelles de chaque salle (TP, RT…), lancée en « Session hors ligne » : mêmes énigmes, indices, couleurs, musiques et écrans qu'avant.
   6. Supprimer le code `.properties` (et `SallesProperties`) une fois toutes les salles migrées.
 
-  **Ordre** : après 0.1 (racine configurable, pour tester sur des copies) et 4.8 (chemins centralisés). Idéalement après 5.2, avec des tests de non-régression sur `IndiceManager`. La 2.2 (perte du flag `.music` et de `indices.nb`) reste à faire avant, en version minimale : c'est un bug actif en prod, et la migration doit partir de données justes. La 2.6 (encodage des `.properties`) devient inutile une fois la 4.9 terminée, mais elle reste nécessaire pour que la conversion lise correctement les accents.
+  **Ordre** : après 0.1 (racine configurable, pour tester sur des copies) et 4.8 (chemins centralisés). Idéalement après 5.2, avec des tests de non-régression sur `IndiceManager`. La 2.2 (perte du flag `.music` et de `indices.nb`) reste à faire avant, en version minimale : c'est un bug actif en prod, et la migration doit partir de données justes. La conversion en UTF-8 des fichiers de données (0.2) doit être faite avant, pour que la migration parte de fichiers dont l'encodage est connu.
 
 ## Phase 5 : industrialisation
 
 - [ ] **5.1** 🟡 Build reproductible (Maven ou Gradle, ou au minimum un script) qui produit le JAR exécutable.
 - [ ] **5.2** 🟡 Tests unitaires pour `Chrono`, `IndiceManager` et `Session`, et tests des appels web contre le faux serveur.
-- [ ] **5.3** 🟡 Migrer les sources en UTF-8.
+- [x] ~~**5.3** Migrer les sources en UTF-8~~ : déplacée dans la tâche 0.2.
 - [ ] **5.4** 🟡 Aligner la version de Java (l'Eclipse est configuré en 17, le CLAUDE.md parle de 21).
-- [ ] **5.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.3).
+- [ ] **5.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.4).
 - [ ] **5.6** 🟡 Vérifier avec le développeur du site que les webservices exigent une authentification (actuellement `wstescape` renvoie le nom et le téléphone du client sans jeton).
 
 ---
