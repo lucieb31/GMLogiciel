@@ -15,6 +15,8 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
 ## Phase 0 : pouvoir lancer et tester le logiciel sans toucher la prod (prérequis de tout le reste)
 
+⚠️ **Avant 0.3 et 0.4, ne lancer l'application qu'en « Session hors ligne »** (exception de CLAUDE.md), sans jamais cliquer sur le bouton de recherche de session. Sinon, elle interroge le vrai site toutes les 2 s, clique seule sur Start si `running=1` et ouvre seule le dialogue de paiement.
+
 - [ ] **0.1** 🔴 Rendre configurable le dossier racine des données, pour pouvoir lancer le logiciel sur plusieurs salles de test (TP, RT…) avec la même organisation qu'en prod. Plan détaillé : `C:\Users\lucie\.claude\plans\je-souhaite-pouvoir-faire-shiny-swan-of-971b0168-5d2a-4c76-93c8-4a799689a39f.md` (local, hors git).
 
   Organisation d'une racine :
@@ -38,10 +40,37 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
   Vérification : compilation, puis `git diff` (seuls les chemins changent, Cp1252 et CRLF préservés).
 
-  ⚠️ **Ne pas lancer l'application avant 0.2 et 0.3.** Elle interroge le vrai site toutes les 2 s, clique seule sur Start si `running=1` et ouvre seule le dialogue de paiement. La règle de CLAUDE.md l'interdit tant qu'elle pointe vers la prod.
-- [ ] **0.2** 🌐🔴 Rendre l'URL de base du site configurable (par exemple `site.url` dans `config.properties` de la racine, ou `-Dtoulousescape.siteUrl`), avec la prod par défaut. Remplacer les 4 URL codées en dur : `ChronoPanel`, `StopSessionDialog`, `PaymentDialog`, `IndicesPanel`. Les configurations de lancement de test pointent vers le faux serveur.
-- [ ] **0.3** 🔴 Créer un faux serveur Java (`com.sun.net.httpserver.HttpServer`) qui répond à `wstescape`, `wsend`, `wsupdate` et `wsmod` et journalise les requêtes reçues.
-- [ ] **0.4** 🟠 Afficher `[TEST]` dans le titre de la fenêtre MJ quand l'URL n'est pas celle de la prod.
+- [ ] **0.2** 🔴 Des logs exploitables pour débugger, **à faire juste après 0.1**. Aujourd'hui, en cas de problème en salle, on ne sait pas d'où il vient : les erreurs partent dans la console (56 `System.out`, 35 `printStackTrace`), invisible avec le JAR, et seules quelques classes reçoivent le logger `"MyLog"`.
+
+  **Fichiers de log** :
+  - les écrire dans un dossier dédié, `ResourcePaths.ROOT + "logs/"` (aujourd'hui, ils sont à la racine de `resources/`, avec des `.lck` qui traînent) ;
+  - un fichier par lancement, `LogicielGM_yyyy-MM-dd_HH-mm-ss.log`, en UTF-8, avec une taille maximale par fichier (par exemple 10 Mo, rotation au-delà) ;
+  - **au démarrage, supprimer les fichiers de plus de 14 jours** (durée réglable, par exemple `log.retention.days` dans `config.properties`) ;
+  - dans le menu Configuration, ajouter « Ouvrir le dossier des logs » (`Desktop.open`), pour les récupérer facilement. En option : « Exporter les logs », qui crée un zip des 14 derniers jours.
+
+  **Logger commun** :
+  - une seule configuration, faite dans `Main` au tout début du lancement. Chaque classe utilise `Logger.getLogger(MaClasse.class.getName())`, sans plus passer le logger de main en main. On remplace ou on supprime `ToulousescapeLogger` ;
+  - format de ligne : date et heure à la milliseconde, niveau, thread, classe, message, stack trace complète pour les exceptions ;
+  - niveau réglable (`log.level`, INFO par défaut, FINE pour le détail) ;
+  - **capturer les exceptions non attrapées** (`Thread.setDefaultUncaughtExceptionHandler`), y compris dans le thread Swing et dans les timers. Aujourd'hui, elles tuent des threads en silence, par exemple le timer de polling ;
+  - remplacer tous les `System.out` et `printStackTrace` par le logger.
+
+  **Ce qu'il faut journaliser (« le plus d'infos possible »)** :
+  - **démarrage** : version du logiciel (à ajouter : une constante `Version`), version de Java, version de Windows, dossier racine, salle chargée, nombre d'énigmes et d'indices, sortie audio configurée et liste des sorties disponibles, écrans détectés et résolutions ;
+  - **actions du MJ** : chaque clic avec son contexte et le temps restant au chrono. Start, Pause, Stop, durée validée, pénalité ou bonus, musique suivante ou rafraîchie, préambule, énigme sélectionnée, indice affiché (id, type, texte, silencieux ou non), « Ne pas compter », fermeture d'indice, Bip, Alarme, interactions, session hors ligne, changements de configuration et d'administration ;
+  - **chrono** : démarrage, pause, fin, temps restant à chaque action, passage à 0 ;
+  - **audio** : chaque lecture et chaque arrêt (fichier, sortie, durée), chaque erreur avec son exception ; voir A1 ;
+  - **appels web** : endpoint, paramètres (sans données personnelles), code HTTP, durée, taille de la réponse, erreurs. Pour le polling, ne journaliser que les changements de réponse, pour ne pas écrire une ligne toutes les 2 s ;
+  - **fichiers** : chaque lecture et chaque écriture de `.properties` (chemin, nombre d'entrées), et les erreurs.
+
+  **RGPD** : ne plus écrire le nom ni le téléphone des clients. Journaliser l'id de session, et au besoin le téléphone masqué (`06******78`).
+
+  Mettre à jour la section sur les logs de CLAUDE.md (emplacement, rétention, réglages).
+
+  Vérification : lancer en « Session hors ligne », faire un tour complet (Start, indices, musique, Stop) et relire le log. Créer de faux fichiers de log datés de plus de 14 jours et vérifier qu'ils sont supprimés au lancement suivant.
+- [ ] **0.3** 🌐🔴 Rendre l'URL de base du site configurable (par exemple `site.url` dans `config.properties` de la racine, ou `-Dtoulousescape.siteUrl`), avec la prod par défaut. Remplacer les 4 URL codées en dur : `ChronoPanel`, `StopSessionDialog`, `PaymentDialog`, `IndicesPanel`. Les configurations de lancement de test pointent vers le faux serveur.
+- [ ] **0.4** 🔴 Créer un faux serveur Java (`com.sun.net.httpserver.HttpServer`) qui répond à `wstescape`, `wsend`, `wsupdate` et `wsmod` et journalise les requêtes reçues.
+- [ ] **0.5** 🟠 Afficher `[TEST]` dans le titre de la fenêtre MJ quand l'URL n'est pas celle de la prod.
 
 ## Phase 1 : fiabilité des données de session et de paiement
 
@@ -63,8 +92,8 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
 
 **Comportement voulu pour la pause :** la pause du chrono **ne met pas** la musique en pause, la musique continue. Un bouton de pause dédié à la musique pourra être ajouté plus tard (A7).
 
-- [ ] **A1** 🔴 Diagnostic, **à faire juste après 0.1**, pour collecter des logs en salle pendant le reste du travail.
-  - Journaliser dans le fichier de log chaque lecture, chaque arrêt et chaque erreur : fichier, sortie audio, nombre de lignes ouvertes, exception complète. Aujourd'hui, les erreurs ne passent que par `printStackTrace`, donc elles sont invisibles avec le JAR.
+- [ ] **A1** 🔴 Diagnostic audio, **à faire avec 0.2 ou juste après**, pour collecter des logs en salle pendant le reste du travail.
+  - S'appuyer sur le logger de 0.2. Pour chaque lecture, arrêt ou erreur, journaliser le fichier, la sortie audio, le nombre de lignes ouvertes et l'exception complète.
   - Afficher une alerte visible pour le MJ (« ⚠ son non joué ») avec un bouton Réessayer.
 - [ ] **A2** 🔴 Réécrire `Player` ([Player.java](src/fr/toulousescape/util/Player.java)) :
   - un objet par lecture, avec un drapeau d'arrêt vérifié dans la boucle de lecture ;
@@ -149,9 +178,9 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   **Ce qui existe aujourd'hui** : le mode (`special`) reçu du site sert seulement à afficher un préfixe ([ChronoPanel.java:725](src/fr/toulousescape/ui/ChronoPanel.java#L725)). **Il n'est pas envoyé à la clôture** : `wsend` transmet `session`, `clues`, `victory`, `remaining`, `bonus`, `flow`, `alert`, `discount` et `comment`, mais pas le mode ([StopSessionDialog.java:235-244](src/fr/toulousescape/ui/StopSessionDialog.java#L235-L244)). Le mode est aussi absent de `Session` : il reste dans le `sessionMap` de `ChronoPanel`, que `StopSessionDialog` ne reçoit pas.
 
   Prérequis :
-  - 0.2 et 0.3 (URL configurable et faux serveur), pour tester l'envoi ;
+  - 0.3 et 0.4 (URL configurable et faux serveur), pour tester l'envoi ;
   - 1.1 (ne pas perdre les résultats si `wsend` échoue) ;
-  - ✅ Nom du paramètre `wsend` confirmé le 2026-12-01 : `special`. Les valeurs sont celles du tableau des modes de 2.8 (vide, `D`, `A`, `B`, `N`, `S`). Le faux serveur (0.3) doit accepter `special` dans `wsend` et le journaliser.
+  - ✅ Nom du paramètre `wsend` confirmé le 2026-12-01 : `special`. Les valeurs sont celles du tableau des modes de 2.8 (vide, `D`, `A`, `B`, `N`, `S`). Le faux serveur (0.4) doit accepter `special` dans `wsend` et le journaliser.
 
   À faire (proposer le code et le faire valider avant de le modifier, règle 🌐) :
   - stocker le mode dans `Session`, rempli à la récupération de la session (et par le dialogue hors ligne de 2.8) et remis à zéro par `resetSession()` ;
@@ -181,11 +210,7 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   - `ToulousescapeLogger` vide, `GameMaster`, `initChangeTimePanel` ;
   - les gros blocs commentés et les imports `jdom2`.
 - [ ] **4.4** 🟡 Supprimer les JAR inutilisés de `libs/` et de `.classpath` (httpclient*, httpcore, httpmime, fluent-hc, vlcj*, jna*, json-lib, jdom*, commons-*, slf4j). Ne garder que `org.json`, `mp3spi`, `jl` et `tritonus-utils`. Garder vlcj et jna tant que le plan B audio (A9) n'est pas écarté.
-- [ ] **4.5** 🟡 Logs :
-  - créer un logger commun à toutes les classes (aujourd'hui, `"MyLog"` est passé à la main à quelques classes seulement ; `ToulousescapeLogger` est un squelette vide) ;
-  - remplacer les `System.out` et `printStackTrace` par ce logger ;
-  - ne plus écrire le téléphone des clients en clair (RGPD) ;
-  - mettre en place une rotation ou une purge des fichiers de log.
+- [x] ~~**4.5** Logs~~ : remontée en priorité et détaillée dans la tâche 0.2.
 - [ ] **4.6** 🟡 Supplément par joueur : ne plus coder 30 € en dur, tenir compte de `price_category`.
 - [ ] **4.7** 🟡 Sortir la logique métier des classes Swing. `ChronoPanel` (826 lignes) mélange l'interface, la gestion des musiques (préambule, ambiance, début, éléments, fin), la récupération de session et le paiement. Extraire :
   - la gestion des musiques dans une classe dédiée (par exemple `MusicController`) ;
@@ -221,7 +246,7 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
 - [ ] **5.2** 🟡 Tests unitaires pour `Chrono`, `IndiceManager` et `Session`, et tests des appels web contre le faux serveur.
 - [ ] **5.3** 🟡 Migrer les sources en UTF-8.
 - [ ] **5.4** 🟡 Aligner la version de Java (l'Eclipse est configuré en 17, le CLAUDE.md parle de 21).
-- [ ] **5.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.2).
+- [ ] **5.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.3).
 - [ ] **5.6** 🟡 Vérifier avec le développeur du site que les webservices exigent une authentification (actuellement `wstescape` renvoie le nom et le téléphone du client sans jeton).
 
 ---
