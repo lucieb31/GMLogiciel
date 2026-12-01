@@ -68,8 +68,18 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
   - `ToulousescapeLogger` vide, `GameMaster`, `initChangeTimePanel` ;
   - les gros blocs commentés et les imports `jdom2`.
 - [ ] **4.4** 🟡 Supprimer les JAR inutilisés de `libs/` et de `.classpath` (httpclient*, httpcore, httpmime, fluent-hc, vlcj*, jna*, json-lib, jdom*, commons-*, slf4j). Ne garder que `org.json`, `mp3spi`, `jl` et `tritonus-utils`.
-- [ ] **4.5** 🟡 Logs : remplacer les `System.out` et `printStackTrace` par le logger, ne plus écrire le téléphone des clients en clair (RGPD), mettre en place une rotation ou une purge des fichiers de log.
+- [ ] **4.5** 🟡 Logs :
+  - créer un logger commun à toutes les classes (aujourd'hui, `"MyLog"` est passé à la main à quelques classes seulement ; `ToulousescapeLogger` est un squelette vide) ;
+  - remplacer les `System.out` et `printStackTrace` par ce logger ;
+  - ne plus écrire le téléphone des clients en clair (RGPD) ;
+  - mettre en place une rotation ou une purge des fichiers de log.
 - [ ] **4.6** 🟡 Supplément par joueur : ne plus coder 30 € en dur, tenir compte de `price_category`.
+- [ ] **4.7** 🟡 Sortir la logique métier des classes Swing. `ChronoPanel` (826 lignes) mélange l'interface, la gestion des musiques (préambule, ambiance, début, éléments, fin), la récupération de session et le paiement. Extraire :
+  - la gestion des musiques dans une classe dédiée (par exemple `MusicController`) ;
+  - l'état de la session réservée (`sessionMap`, `paymentRegistered`…) dans `Session` ou une classe dédiée.
+
+  À faire après 4.1 (`WebsiteClient`).
+- [ ] **4.8** 🟡 Centraliser les chemins de fichiers. Aujourd'hui, ils sont codés en dur avec des `\\` Windows et dispersés dans une dizaine de classes. Créer une classe unique (par exemple `Paths`) construite avec `java.nio.file.Path`, à partir d'un dossier racine `resources` configurable (par défaut : le répertoire de lancement).
 
 ## Phase 5 : industrialisation
 
