@@ -129,23 +129,25 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   Correctif : le menu ouvre un petit dialogue qui demande le mode (Normal / Découverte `D` / Version anglaise `A` / Découverte version anglaise `B`) et le nombre de joueurs (2 à 8). Le dialogue remplit `sessionMap` et `players` comme le fait une session synchronisée, puis met à jour le libellé de session (`[Hors ligne] Découverte - 4 joueurs`). L'id reste à 0, donc aucun envoi vers le site : on reste dans l'exception validée dans CLAUDE.md.
 
   Vérification : pour chaque mode, le bon préfixe s'affiche ; pour chaque nombre de joueurs, la bonne musique de début (`musique.debut.<n>`, ou celle par défaut si elle n'est pas définie) se lance.
-- [ ] **2.9** 🌐🟠 Changement de mode d'une session, envoyé au site. **Cette fonctionnalité n'existe pas encore** : aujourd'hui, le mode reçu du site sert seulement à afficher un préfixe ([ChronoPanel.java:725](src/fr/toulousescape/ui/ChronoPanel.java#L725)), et aucun écran ne permet de le changer ni de l'envoyer.
+- [ ] **2.9** 🌐🟠 Envoyer le mode de la session à la clôture (`wsend`), avec la possibilité de le changer à ce moment-là. Le changement n'a pas besoin d'être envoyé en cours de session.
+
+  **Ce qui existe aujourd'hui** : le mode (`special`) reçu du site sert seulement à afficher un préfixe ([ChronoPanel.java:725](src/fr/toulousescape/ui/ChronoPanel.java#L725)). **Il n'est pas envoyé à la clôture** : `wsend` transmet `session`, `clues`, `victory`, `remaining`, `bonus`, `flow`, `alert`, `discount` et `comment`, mais pas le mode ([StopSessionDialog.java:235-244](src/fr/toulousescape/ui/StopSessionDialog.java#L235-L244)). Le mode est aussi absent de `Session` : il reste dans le `sessionMap` de `ChronoPanel`, que `StopSessionDialog` ne reçoit pas.
 
   Prérequis :
-  - 0.2 et 0.3 (URL configurable et faux serveur), pour pouvoir tester l'envoi ;
-  - **confirmer avec le développeur du site** l'API attendue : un paramètre `special` ajouté à `wsupdate`, ou un nouvel endpoint ? Valeurs acceptées ? Le faux serveur (0.3) devra reproduire cette API.
+  - 0.2 et 0.3 (URL configurable et faux serveur), pour tester l'envoi ;
+  - 1.1 (ne pas perdre les résultats si `wsend` échoue) ;
+  - **confirmer avec le développeur du site** que `wsend` accepte le mode : nom du paramètre (`special` ?) et valeurs acceptées (vide, `D`, `A`, `B`). Le faux serveur devra reproduire cette API.
 
-  À faire :
-  - ajouter le choix du mode, prérempli avec le mode actuel, dans le dialogue « Modifier » (`PaymentDialog`) ;
-  - à la validation, envoyer le nouveau mode (proposer le code et le faire valider avant de le modifier, règle 🌐) ;
-  - mettre à jour le libellé de session seulement si l'envoi a réussi (même principe que 1.2) ;
-  - en session hors ligne (id 0), ne rien envoyer et changer seulement le libellé local.
+  À faire (proposer le code et le faire valider avant de le modifier, règle 🌐) :
+  - stocker le mode dans `Session`, rempli à la récupération de la session (et par le dialogue hors ligne de 2.8) et remis à zéro par `resetSession()` ;
+  - dans le dialogue de fin de session, ajouter le choix du mode (Normal / Découverte / Version anglaise / Découverte version anglaise), prérempli avec le mode de la session ;
+  - ajouter le mode aux paramètres de `wsend`.
 
   **Tests à faire :**
-  1. **Hors ligne** (avec 2.8) : créer une session hors ligne en mode Normal, changer le mode vers Découverte, puis Anglaise et Découverte anglaise. Vérifier le libellé à chaque fois, et vérifier qu'**aucune requête** n'est partie (journal du faux serveur vide, log du logiciel).
-  2. **Synchronisée, contre le faux serveur** : récupérer une session de test, changer le mode. Vérifier que le faux serveur a reçu une seule requête, avec le bon id de session et la bonne valeur de mode, et que le libellé est à jour.
-  3. **Échec réseau** : faire répondre une erreur 500 au faux serveur (ou l'arrêter). Vérifier qu'un message d'erreur s'affiche, que le libellé garde l'ancien mode et que l'on peut réessayer.
-  4. **Polling** : après un changement réussi, vérifier que la réponse suivante de `wstescape` (qui renvoie le nouveau mode) ne réaffiche pas l'ancien.
+  1. **Hors ligne** (avec 2.8) : session hors ligne en mode Découverte, Stop. Le dialogue de fin propose bien Découverte. Changer le mode, puis fermer : **aucune requête** n'est partie (journal du faux serveur vide), puisque l'id est 0.
+  2. **Mode inchangé, contre le faux serveur** : session de test en mode Anglaise, Stop sans toucher au mode. Le faux serveur reçoit un seul `wsend`, avec le bon id et le mode `A`.
+  3. **Mode changé, contre le faux serveur** : session de test en mode Normal, Stop, passer à Découverte version anglaise. Le `wsend` reçu contient le mode `B`, et tous les autres champs sont inchangés.
+  4. **Remise à zéro** : après la clôture, la partie suivante (hors ligne ou synchronisée) ne garde pas le mode de la précédente.
 
 ## Phase 3 : threading et audio
 
