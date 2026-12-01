@@ -61,6 +61,8 @@ Les URL de prod sont **codées en dur**. Il n'existe aucun interrupteur prod/tes
 
 **Règle absolue : ne jamais tester les webservices de production.** Interdiction d'appeler toulousescape.fr (curl, scripts…) et interdiction de lancer l'application tant qu'elle pointe vers la prod. Les tests se font uniquement contre un serveur local ou un faux serveur, après avoir vérifié dans le code l'URL réellement utilisée. Toute modification du code des webservices doit être proposée et validée avant d'être faite. En cas de doute, demander.
 
+Exception : on peut lancer l'application pour tester **uniquement en « Session hors ligne »** (menu Configuration), sans jamais cliquer sur le bouton de recherche de session. Dans ce mode, aucun appel ne part vers le site : l'id de session reste à 0, donc pas de `wsend`, et « Modifier » est désactivé, donc pas de `wsupdate`. Si le bouton de recherche a été cliqué, même par erreur, fermer le logiciel sans clore la session. Le polling, le démarrage automatique et le `wsend` seraient sinon actifs sur la vraie session.
+
 Bugs connus (non corrigés) :
 - `PaymentDialog.sendDataToWebsite` : `sessionMap.get("id") != "0"` compare des références. Le POST part donc même avec une session 0.
 - `ChronoPanel.getSessionFromWebsite` : le JSON est parsé avant le test `"nosession"`. Une `JSONException` est alors levée et le message « Merci de synchroniser une session » ne s'affiche jamais.
