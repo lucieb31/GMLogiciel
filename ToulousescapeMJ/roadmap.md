@@ -136,12 +136,12 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   Prérequis :
   - 0.2 et 0.3 (URL configurable et faux serveur), pour tester l'envoi ;
   - 1.1 (ne pas perdre les résultats si `wsend` échoue) ;
-  - **confirmer avec le développeur du site** que `wsend` accepte le mode : nom du paramètre (`special` ?) et valeurs acceptées (vide, `D`, `A`, `B`). Le faux serveur devra reproduire cette API.
+  - ✅ Nom du paramètre `wsend` confirmé le 2026-12-01 : `special`. Les valeurs à envoyer sont a priori celles que renvoie `wstescape` (vide pour Normal, `D`, `A`, `B`) ; à vérifier au premier test. Le faux serveur (0.3) doit accepter `special` dans `wsend` et le journaliser.
 
   À faire (proposer le code et le faire valider avant de le modifier, règle 🌐) :
   - stocker le mode dans `Session`, rempli à la récupération de la session (et par le dialogue hors ligne de 2.8) et remis à zéro par `resetSession()` ;
   - dans le dialogue de fin de session, ajouter le choix du mode (Normal / Découverte / Version anglaise / Découverte version anglaise), prérempli avec le mode de la session ;
-  - ajouter le mode aux paramètres de `wsend`.
+  - ajouter `special` aux paramètres de `wsend`.
 
   **Tests à faire :**
   1. **Hors ligne** (avec 2.8) : session hors ligne en mode Découverte, Stop. Le dialogue de fin propose bien Découverte. Changer le mode, puis fermer : **aucune requête** n'est partie (journal du faux serveur vide), puisque l'id est 0.
