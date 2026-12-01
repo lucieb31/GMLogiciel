@@ -122,6 +122,30 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   3. Séparer les boutons d'interactions de la ligne de contrôle (case « Ne pas compter », fermer, œil, Modifier, Bip, Alarme). Les interactions vont dans leur propre panneau `WrapLayout`, sous la ligne de contrôle, et les contrôles restent toujours visibles au même endroit.
 
   **Vérification** : en « Session hors ligne », sur une énigme avec beaucoup d'indices et une salle avec beaucoup d'interactions, en redimensionnant la fenêtre. Les fichiers `IndicesPanel` et `EnigmesPanel` sont en Cp1252 : conserver cet encodage.
+- [ ] **2.8** 🟠 Donner un mode et un nombre de joueurs aux sessions hors ligne, pour pouvoir tester sans le site.
+
+  Aujourd'hui, le menu « Session hors ligne » active seulement les boutons (`setPlayable`) : la session n'a ni mode (`special`) ni nombre de joueurs. La musique de début est donc toujours celle par défaut (`musique.debut.2` à `.6` jamais testables), et le libellé du mode n'apparaît jamais.
+
+  Correctif : le menu ouvre un petit dialogue qui demande le mode (Normal / Découverte `D` / Version anglaise `A` / Découverte version anglaise `B`) et le nombre de joueurs (2 à 8). Le dialogue remplit `sessionMap` et `players` comme le fait une session synchronisée, puis met à jour le libellé de session (`[Hors ligne] Découverte - 4 joueurs`). L'id reste à 0, donc aucun envoi vers le site : on reste dans l'exception validée dans CLAUDE.md.
+
+  Vérification : pour chaque mode, le bon préfixe s'affiche ; pour chaque nombre de joueurs, la bonne musique de début (`musique.debut.<n>`, ou celle par défaut si elle n'est pas définie) se lance.
+- [ ] **2.9** 🌐🟠 Changement de mode d'une session, envoyé au site. **Cette fonctionnalité n'existe pas encore** : aujourd'hui, le mode reçu du site sert seulement à afficher un préfixe ([ChronoPanel.java:725](src/fr/toulousescape/ui/ChronoPanel.java#L725)), et aucun écran ne permet de le changer ni de l'envoyer.
+
+  Prérequis :
+  - 0.2 et 0.3 (URL configurable et faux serveur), pour pouvoir tester l'envoi ;
+  - **confirmer avec le développeur du site** l'API attendue : un paramètre `special` ajouté à `wsupdate`, ou un nouvel endpoint ? Valeurs acceptées ? Le faux serveur (0.3) devra reproduire cette API.
+
+  À faire :
+  - ajouter le choix du mode, prérempli avec le mode actuel, dans le dialogue « Modifier » (`PaymentDialog`) ;
+  - à la validation, envoyer le nouveau mode (proposer le code et le faire valider avant de le modifier, règle 🌐) ;
+  - mettre à jour le libellé de session seulement si l'envoi a réussi (même principe que 1.2) ;
+  - en session hors ligne (id 0), ne rien envoyer et changer seulement le libellé local.
+
+  **Tests à faire :**
+  1. **Hors ligne** (avec 2.8) : créer une session hors ligne en mode Normal, changer le mode vers Découverte, puis Anglaise et Découverte anglaise. Vérifier le libellé à chaque fois, et vérifier qu'**aucune requête** n'est partie (journal du faux serveur vide, log du logiciel).
+  2. **Synchronisée, contre le faux serveur** : récupérer une session de test, changer le mode. Vérifier que le faux serveur a reçu une seule requête, avec le bon id de session et la bonne valeur de mode, et que le libellé est à jour.
+  3. **Échec réseau** : faire répondre une erreur 500 au faux serveur (ou l'arrêter). Vérifier qu'un message d'erreur s'affiche, que le libellé garde l'ancien mode et que l'on peut réessayer.
+  4. **Polling** : après un changement réussi, vérifier que la réponse suivante de `wstescape` (qui renvoie le nouveau mode) ne réaffiche pas l'ancien.
 
 ## Phase 3 : threading et audio
 
