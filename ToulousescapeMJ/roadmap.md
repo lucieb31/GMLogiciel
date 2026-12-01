@@ -52,6 +52,45 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 - [ ] **1.5** 🌐🟠 Ajouter des timeouts de connexion et de lecture à tous les appels HTTP. Une erreur HTTP ne doit plus arrêter le timer de polling en silence (attraper la `RuntimeException` dans le `TimerTask`).
 - [ ] **1.6** 🌐🟡 Corriger `sessionMap.get("id") != "0"` (utiliser `equals`). Fichier : [PaymentDialog.java:216](src/fr/toulousescape/ui/PaymentDialog.java#L216)
 
+## Phase Audio : fiabiliser la musique et les sons (après la phase 1, sauf A1)
+
+Symptômes en salle (postes Windows uniquement) :
+- le son d'un indice ne se lance parfois pas ;
+- après Pause puis Lecture, la musique ne repart pas ;
+- « Musique suivante » ne lance parfois rien.
+
+Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties HDMI/USB qui disparaissent) peut s'y ajouter. Tout se teste en « Session hors ligne ».
+
+**Comportement voulu pour la pause :** la pause du chrono **ne met pas** la musique en pause, la musique continue. Un bouton de pause dédié à la musique pourra être ajouté plus tard (A7).
+
+- [ ] **A1** 🔴 Diagnostic, **à faire juste après 0.1**, pour collecter des logs en salle pendant le reste du travail.
+  - Journaliser dans le fichier de log chaque lecture, chaque arrêt et chaque erreur : fichier, sortie audio, nombre de lignes ouvertes, exception complète. Aujourd'hui, les erreurs ne passent que par `printStackTrace`, donc elles sont invisibles avec le JAR.
+  - Afficher une alerte visible pour le MJ (« ⚠ son non joué ») avec un bouton Réessayer.
+- [ ] **A2** 🔴 Réécrire `Player` ([Player.java](src/fr/toulousescape/util/Player.java)) :
+  - un objet par lecture, avec un drapeau d'arrêt vérifié dans la boucle de lecture ;
+  - `drain()` puis `close()` de la ligne en fin de lecture, `stop()` puis `close()` à l'arrêt. Aujourd'hui, **aucune ligne n'est jamais fermée** : elles s'accumulent jusqu'au refus du pilote, et les threads arrêtés restent bloqués pour toujours dans `line.write()` ;
+  - une liste de lectures sûre entre threads (aujourd'hui, `stop()` peut lever une `ConcurrentModificationException`) ;
+  - un arrêt sélectif : arrêter l'ambiance sans couper les sons d'éléments ni les indices ;
+  - supprimer la récursion infinie de `getMasterGainControl` et la fausse méthode `pause()`.
+- [ ] **A3** 🟠 Sons courts (DING, alarme) : les décoder une seule fois au démarrage dans un `Clip`, pour une lecture instantanée et fiable. Jouer l'alarme hors du thread Swing : aujourd'hui, elle fige la fenêtre MJ pendant toute sa durée ([IndicesPanel.java:316](src/fr/toulousescape/ui/IndicesPanel.java#L316)).
+- [ ] **A4** 🟠 Gérer la musique d'ambiance comme une playlist ([ChronoPanel.java](src/fr/toulousescape/ui/ChronoPanel.java)) :
+  - l'état (`musicNumber`) est tenu dans le thread Swing et non plus dans un thread secondaire ;
+  - le morceau suivant s'enchaîne tout seul à la fin du précédent ;
+  - « Musique suivante » est désactivé pendant la transition et protégé contre le double-clic, et ne provoque plus de NPE quand aucune musique d'ambiance n'est configurée (ancienne 2.5) ;
+  - à la reprise après une pause, ne pas relancer la musique si elle joue encore ; si elle s'est arrêtée, reprendre la playlist.
+- [ ] **A5** 🟠 Résister aux changements de matériel :
+  - relire la liste des sorties audio à chaque lecture, et non plus une seule fois au démarrage ;
+  - si la sortie configurée a disparu (écran HDMI éteint, périphérique USB en veille), le journaliser, prévenir le MJ et basculer sur la sortie par défaut ;
+  - retenter une fois en cas d'échec d'ouverture.
+- [ ] **A6** 🟡 Corriger « Forcer l'arrêt » du menu Musiques. `Thread.stop()` lève une exception depuis Java 20 ([MusicUI.java:61](src/fr/toulousescape/ui/MusicUI.java#L61)) : utiliser l'arrêt de lecture de A2.
+- [ ] **A7** 🟡 (Plus tard, optionnel) Bouton pause et reprise dédié à la musique, indépendant du chrono : `line.stop()` / `line.start()` reprend au même endroit.
+- [ ] **A8** 🟡 Fiche de configuration Windows des postes de salle, à ajouter dans CLAUDE.md ou un README :
+  - désactiver le « contrôle exclusif » et les « améliorations audio » de la sortie ;
+  - ne pas mettre en veille l'écran HDMI pendant les parties ;
+  - désactiver la suspension sélective USB ;
+  - aligner la fréquence (44,1 ou 48 kHz) de la sortie et des MP3.
+- [ ] **A9** 🟡 (Plan B, seulement si A2 à A5 ne suffisent pas) Passer à vlcj, déjà présent dans `libs/`. Il faut alors installer VLC sur chaque poste.
+
 ## Phase 2 : chrono, administration et saisies (sans réseau)
 
 - [ ] **2.1** 🟠 Chrono : tester `currentTime <= 0` et le limiter à 0, pour qu'une pénalité près de la fin ne fasse pas tourner le chrono dans le négatif sans musique de fin. Faire déclencher les musiques d'éléments même si une seconde est sautée. Ne plus compter les ajustements dans `timeSpent`. Fichiers : [Chrono.java:41](src/fr/toulousescape/util/Chrono.java#L41), [ChronoPanel.java:592](src/fr/toulousescape/ui/ChronoPanel.java#L592)
@@ -68,18 +107,12 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
   - `ancv` vide ;
   - plus de 8 joueurs dans `PaymentDialog`.
 - [ ] **2.4** 🟡 Fermer une `RoomView` ne doit pas quitter le logiciel (`DO_NOTHING_ON_CLOSE` ou `DISPOSE_ON_CLOSE`). Fichier : [RoomView.java](src/fr/toulousescape/ui/RoomView.java)
-- [ ] **2.5** 🟡 « Musique suivante » sans musique d'ambiance configurée : éviter la NPE.
+- [x] ~~**2.5** NPE sur « Musique suivante »~~ : déplacée dans la phase Audio (A4).
 - [ ] **2.6** 🟡 Vérifier l'encodage des `.properties` de données (`FileReader`/`FileWriter` utilisent le charset par défaut, UTF-8 depuis Java 18) et fixer un charset explicite.
 
 ## Phase 3 : threading et audio
 
-- [ ] **3.1** 🟠 Réécrire `Player` :
-  - drapeau d'arrêt vérifié dans la boucle de lecture ;
-  - `line.close()` après la lecture ;
-  - liste de lignes thread-safe ;
-  - supprimer la récursion infinie de `getMasterGainControl` et la fausse méthode `pause()`.
-
-  Fichier : [Player.java](src/fr/toulousescape/util/Player.java)
+- [x] ~~**3.1** Réécrire `Player`~~ : déplacée et détaillée dans la phase Audio (A2 à A5).
 - [ ] **3.2** 🟠 Mettre à jour l'interface uniquement dans le thread Swing : passer le chrono sur `javax.swing.Timer` ou utiliser `SwingUtilities.invokeLater` dans les listeners.
 - [ ] **3.3** 🌐🟠 Sortir les appels HTTP du thread Swing (`SwingWorker`) pour que l'interface ne gèle plus si le site est lent.
 
@@ -91,7 +124,7 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
   - `IndicesDialog` (jamais instancié), avec `writeIndiceInFile` et `removeIndice` ;
   - `ToulousescapeLogger` vide, `GameMaster`, `initChangeTimePanel` ;
   - les gros blocs commentés et les imports `jdom2`.
-- [ ] **4.4** 🟡 Supprimer les JAR inutilisés de `libs/` et de `.classpath` (httpclient*, httpcore, httpmime, fluent-hc, vlcj*, jna*, json-lib, jdom*, commons-*, slf4j). Ne garder que `org.json`, `mp3spi`, `jl` et `tritonus-utils`.
+- [ ] **4.4** 🟡 Supprimer les JAR inutilisés de `libs/` et de `.classpath` (httpclient*, httpcore, httpmime, fluent-hc, vlcj*, jna*, json-lib, jdom*, commons-*, slf4j). Ne garder que `org.json`, `mp3spi`, `jl` et `tritonus-utils`. Garder vlcj et jna tant que le plan B audio (A9) n'est pas écarté.
 - [ ] **4.5** 🟡 Logs :
   - créer un logger commun à toutes les classes (aujourd'hui, `"MyLog"` est passé à la main à quelques classes seulement ; `ToulousescapeLogger` est un squelette vide) ;
   - remplacer les `System.out` et `printStackTrace` par ce logger ;
@@ -104,6 +137,27 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
   À faire après 4.1 (`WebsiteClient`).
 - [ ] **4.8** 🟡 Finir la centralisation des chemins commencée en 0.1. Il reste les concaténations `pseudo + "\\" + fichier` dispersées dans les classes : les déplacer dans `ResourcePaths` (par exemple `salleDir(pseudo)` ou `salleFile(pseudo, nom)`) en utilisant `java.nio.file.Path`, pour supprimer les `\\` Windows.
+- [ ] **4.9** 🟠 Passer les fichiers de données de `.properties` à JSON (`config`, salle, énigmes, indices).
+
+  **Pourquoi** : le format `.properties` est mal adapté aux données structurées. Aujourd'hui, il oblige à :
+  - tenir à jour des compteurs (`indices.nb`, `enigmes.nb`) qui se désynchronisent (voir 2.2) ;
+  - indexer les clés à la main (`<i>.desc`, `<i>.link`…) ;
+  - découper des listes avec `;` et `,` (musiques d'ambiance, `musique.elements`) ;
+  - dupliquer des clés numérotées (`musique.debut.2` à `.6`) ;
+  - écrire la chaîne `"null"` pour les champs vides ;
+  - dépendre du charset par défaut pour les accents.
+
+  JSON permet de vrais tableaux d'énigmes et d'indices, des objets imbriqués (couleurs, écrans, musiques) et un encodage UTF-8 explicite. `org.json` est déjà dans `libs/`, donc aucune nouvelle dépendance.
+
+  Étapes, chacune dans son propre commit :
+  1. **Cacher le format.** L'objet `Properties` circule aujourd'hui partout (85 accès dans 8 classes : `Main`, `RoomPanel`, `IndicesPanel`, `AudioOutputUI`…). Le remplacer par des accesseurs typés (`salle.getNbEcran()`, `salle.getCouleur(...)`, `getMusiquesAmbiance()`…) et isoler la lecture et l'écriture dans une couche de stockage (par exemple `SalleRepository` et `IndicesRepository`). Le comportement ne change pas.
+  2. **Définir le format JSON** : un schéma documenté dans CLAUDE.md, avec des exemples pour `config.json`, `<pseudo>.json` et `<pseudo>/indices.json` (énigmes et indices dans un seul fichier, ou deux).
+  3. **Écrire le stockage JSON** derrière la même interface : écriture atomique (fichier temporaire puis renommage), en UTF-8.
+  4. **Migrer automatiquement au lancement.** Si le JSON est absent et que les `.properties` existent, les convertir, garder les `.properties` comme sauvegarde (par exemple `*.properties.bak`) et journaliser la migration. Les postes de prod migreront donc d'eux-mêmes, sans manipulation.
+  5. **Vérifier la migration** sur une copie des données réelles de chaque salle (TP, RT…), lancée en « Session hors ligne » : mêmes énigmes, indices, couleurs, musiques et écrans qu'avant.
+  6. Supprimer le code `.properties` (et `SallesProperties`) une fois toutes les salles migrées.
+
+  **Ordre** : après 0.1 (racine configurable, pour tester sur des copies) et 4.8 (chemins centralisés). Idéalement après 5.2, avec des tests de non-régression sur `IndiceManager`. La 2.2 (perte du flag `.music` et de `indices.nb`) reste à faire avant, en version minimale : c'est un bug actif en prod, et la migration doit partir de données justes. La 2.6 (encodage des `.properties`) devient inutile une fois la 4.9 terminée, mais elle reste nécessaire pour que la conversion lise correctement les accents.
 
 ## Phase 5 : industrialisation
 
