@@ -124,11 +124,26 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   **Vérification** : en « Session hors ligne », sur une énigme avec beaucoup d'indices et une salle avec beaucoup d'interactions, en redimensionnant la fenêtre. Les fichiers `IndicesPanel` et `EnigmesPanel` sont en Cp1252 : conserver cet encodage.
 - [ ] **2.8** 🟠 Donner un mode et un nombre de joueurs aux sessions hors ligne, pour pouvoir tester sans le site.
 
-  Aujourd'hui, le menu « Session hors ligne » active seulement les boutons (`setPlayable`) : la session n'a ni mode (`special`) ni nombre de joueurs. La musique de début est donc toujours celle par défaut (`musique.debut.2` à `.6` jamais testables), et le libellé du mode n'apparaît jamais.
+  **Modes de session** (champ `special`, confirmés le 2026-12-01) :
 
-  Correctif : le menu ouvre un petit dialogue qui demande le mode (Normal / Découverte `D` / Version anglaise `A` / Découverte version anglaise `B`) et le nombre de joueurs (2 à 8). Le dialogue remplit `sessionMap` et `players` comme le fait une session synchronisée, puis met à jour le libellé de session (`[Hors ligne] Découverte - 4 joueurs`). L'id reste à 0, donc aucun envoi vers le site : on reste dans l'exception validée dans CLAUDE.md.
+  | Mode | Valeur `special` |
+  |---|---|
+  | Classique | vide (pas de lettre) |
+  | Découverte | `D` |
+  | Anglais | `A` |
+  | Anglais découverte | `B` |
+  | Classique sans frissons | `N` |
+  | Découverte sans frissons | `S` |
 
-  Vérification : pour chaque mode, le bon préfixe s'affiche ; pour chaque nombre de joueurs, la bonne musique de début (`musique.debut.<n>`, ou celle par défaut si elle n'est pas définie) se lance.
+  Aujourd'hui, le menu « Session hors ligne » active seulement les boutons (`setPlayable`) : la session n'a ni mode ni nombre de joueurs. La musique de début est donc toujours celle par défaut (`musique.debut.2` à `.6` jamais testables), et le libellé du mode n'apparaît jamais.
+
+  **Bug d'affichage lié** : le libellé ne gère que `D`, `A` et `B` ([ChronoPanel.java:725-733](src/fr/toulousescape/ui/ChronoPanel.java#L725-L733)). Une session `N` ou `S` s'affiche donc comme une Classique, sans préfixe.
+
+  Correctif :
+  - créer un enum `ModeSession` (code, libellé), seule source pour les 6 modes, utilisé par l'affichage, le dialogue hors ligne et le dialogue de fin (2.9). Un code inconnu est affiché tel quel, et journalisé ;
+  - le menu « Session hors ligne » ouvre un petit dialogue qui demande le mode (les 6 modes) et le nombre de joueurs (2 à 8). Le dialogue remplit `sessionMap` et `players` comme le fait une session synchronisée, puis met à jour le libellé de session (`[Hors ligne] Découverte sans frissons - 4 joueurs`). L'id reste à 0, donc aucun envoi vers le site : on reste dans l'exception validée dans CLAUDE.md.
+
+  Vérification : pour chacun des 6 modes, le bon libellé s'affiche (aucun préfixe pour Classique) ; pour chaque nombre de joueurs, la bonne musique de début (`musique.debut.<n>`, ou celle par défaut si elle n'est pas définie) se lance.
 - [ ] **2.9** 🌐🟠 Envoyer le mode de la session à la clôture (`wsend`), avec la possibilité de le changer à ce moment-là. Le changement n'a pas besoin d'être envoyé en cours de session.
 
   **Ce qui existe aujourd'hui** : le mode (`special`) reçu du site sert seulement à afficher un préfixe ([ChronoPanel.java:725](src/fr/toulousescape/ui/ChronoPanel.java#L725)). **Il n'est pas envoyé à la clôture** : `wsend` transmet `session`, `clues`, `victory`, `remaining`, `bonus`, `flow`, `alert`, `discount` et `comment`, mais pas le mode ([StopSessionDialog.java:235-244](src/fr/toulousescape/ui/StopSessionDialog.java#L235-L244)). Le mode est aussi absent de `Session` : il reste dans le `sessionMap` de `ChronoPanel`, que `StopSessionDialog` ne reçoit pas.
@@ -136,18 +151,20 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   Prérequis :
   - 0.2 et 0.3 (URL configurable et faux serveur), pour tester l'envoi ;
   - 1.1 (ne pas perdre les résultats si `wsend` échoue) ;
-  - ✅ Nom du paramètre `wsend` confirmé le 2026-12-01 : `special`. Les valeurs à envoyer sont a priori celles que renvoie `wstescape` (vide pour Normal, `D`, `A`, `B`) ; à vérifier au premier test. Le faux serveur (0.3) doit accepter `special` dans `wsend` et le journaliser.
+  - ✅ Nom du paramètre `wsend` confirmé le 2026-12-01 : `special`. Les valeurs sont celles du tableau des modes de 2.8 (vide, `D`, `A`, `B`, `N`, `S`). Le faux serveur (0.3) doit accepter `special` dans `wsend` et le journaliser.
 
   À faire (proposer le code et le faire valider avant de le modifier, règle 🌐) :
   - stocker le mode dans `Session`, rempli à la récupération de la session (et par le dialogue hors ligne de 2.8) et remis à zéro par `resetSession()` ;
-  - dans le dialogue de fin de session, ajouter le choix du mode (Normal / Découverte / Version anglaise / Découverte version anglaise), prérempli avec le mode de la session ;
+  - dans le dialogue de fin de session, ajouter le choix du mode (les 6 modes de `ModeSession`), prérempli avec le mode de la session ;
   - ajouter `special` aux paramètres de `wsend`.
 
   **Tests à faire :**
   1. **Hors ligne** (avec 2.8) : session hors ligne en mode Découverte, Stop. Le dialogue de fin propose bien Découverte. Changer le mode, puis fermer : **aucune requête** n'est partie (journal du faux serveur vide), puisque l'id est 0.
-  2. **Mode inchangé, contre le faux serveur** : session de test en mode Anglaise, Stop sans toucher au mode. Le faux serveur reçoit un seul `wsend`, avec le bon id et le mode `A`.
-  3. **Mode changé, contre le faux serveur** : session de test en mode Normal, Stop, passer à Découverte version anglaise. Le `wsend` reçu contient le mode `B`, et tous les autres champs sont inchangés.
-  4. **Remise à zéro** : après la clôture, la partie suivante (hors ligne ou synchronisée) ne garde pas le mode de la précédente.
+  2. **Mode inchangé, contre le faux serveur** : session de test en mode Anglais, Stop sans toucher au mode. Le faux serveur reçoit un seul `wsend`, avec le bon id et `special=A`.
+  3. **Mode changé, contre le faux serveur** : session de test en mode Classique, Stop, passer à Anglais découverte. Le `wsend` reçu contient `special=B`, et tous les autres champs sont inchangés.
+  4. **Modes « sans frissons »** : passer de Découverte (`D`) à Découverte sans frissons, puis de Classique à Classique sans frissons. Le `wsend` reçu contient `special=S`, puis `special=N`.
+  5. **Retour à Classique** : session de test en mode Découverte, passer à Classique. Le `wsend` contient `special` vide, et non `null` ni un paramètre absent (à confirmer avec le site si le paramètre doit être absent ou vide).
+  6. **Remise à zéro** : après la clôture, la partie suivante (hors ligne ou synchronisée) ne garde pas le mode de la précédente.
 
 ## Phase 3 : threading et audio
 
