@@ -13,11 +13,35 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
 ---
 
-## Phase 0 : pouvoir tester sans toucher la prod (prérequis de toute tâche 🌐)
+## Phase 0 : pouvoir lancer et tester le logiciel sans toucher la prod (prérequis de tout le reste)
 
-- [ ] **0.1** 🌐🔴 Rendre l'URL de base du site configurable (par exemple `site.url` dans `config.properties`), avec la prod par défaut. Remplacer les 4 URL codées en dur : `ChronoPanel`, `StopSessionDialog`, `PaymentDialog`, `IndicesPanel`.
-- [ ] **0.2** 🔴 Créer un faux serveur Java (`com.sun.net.httpserver.HttpServer`) qui répond à `wstescape`, `wsend`, `wsupdate` et `wsmod` et journalise les requêtes reçues.
-- [ ] **0.3** 🟠 Afficher `[TEST]` dans le titre de la fenêtre MJ quand l'URL n'est pas celle de la prod.
+- [ ] **0.1** 🔴 Rendre configurable le dossier racine des données, pour pouvoir lancer le logiciel sur plusieurs salles de test (TP, RT…) avec la même organisation qu'en prod. Plan détaillé : `C:\Users\lucie\.claude\plans\je-souhaite-pouvoir-faire-shiny-swan-of-971b0168-5d2a-4c76-93c8-4a799689a39f.md` (local, hors git).
+
+  Organisation d'une racine :
+  ```
+  <racine>/config.properties   salle.selected, first_start
+  <racine>/<pseudo>.properties
+  <racine>/<pseudo>/           énigmes, indices, images, sons, musiques
+  <racine>/tools/              icônes et sons système
+  ```
+
+  Changements :
+  - Créer `util/ResourcePaths` : `ROOT` vaut `-Dtoulousescape.resources=<dossier>`, ou `resources` par défaut (la prod ne change pas). `TOOLS` vaut `ROOT + "tools"`.
+  - Remplacer `"resources\\tools\\"` par `ResourcePaths.ROOT` pour les données de salle (`IndiceManager`, `Salle`, `LoadProperties`, `Indice`, `AdminIndicesDialog`, `Player`) et dans `LoadConfig`.
+  - Remplacer le chemin des icônes par `ResourcePaths.TOOLS` dans `Images`.
+  - Revenir à `play("tools\\DING.mp3")` / `play("tools\\alarm.mp3")`.
+  - Écrire les logs dans `ResourcePaths.ROOT`.
+
+  Ces changements **remplacent** les modifications non commitées des sources qui ont tout déplacé vers `resources\tools\`.
+
+  Ajouter une configuration de lancement VS Code par salle de test (cwd = `GMLogiciel/`), et mettre à jour la section « Fichiers de données » de CLAUDE.md.
+
+  Vérification : compilation, puis `git diff` (seuls les chemins changent, Cp1252 et CRLF préservés).
+
+  ⚠️ **Ne pas lancer l'application avant 0.2 et 0.3.** Elle interroge le vrai site toutes les 2 s, clique seule sur Start si `running=1` et ouvre seule le dialogue de paiement. La règle de CLAUDE.md l'interdit tant qu'elle pointe vers la prod.
+- [ ] **0.2** 🌐🔴 Rendre l'URL de base du site configurable (par exemple `site.url` dans `config.properties` de la racine, ou `-Dtoulousescape.siteUrl`), avec la prod par défaut. Remplacer les 4 URL codées en dur : `ChronoPanel`, `StopSessionDialog`, `PaymentDialog`, `IndicesPanel`. Les configurations de lancement de test pointent vers le faux serveur.
+- [ ] **0.3** 🔴 Créer un faux serveur Java (`com.sun.net.httpserver.HttpServer`) qui répond à `wstescape`, `wsend`, `wsupdate` et `wsmod` et journalise les requêtes reçues.
+- [ ] **0.4** 🟠 Afficher `[TEST]` dans le titre de la fenêtre MJ quand l'URL n'est pas celle de la prod.
 
 ## Phase 1 : fiabilité des données de session et de paiement
 
@@ -79,7 +103,7 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
   - l'état de la session réservée (`sessionMap`, `paymentRegistered`…) dans `Session` ou une classe dédiée.
 
   À faire après 4.1 (`WebsiteClient`).
-- [ ] **4.8** 🟡 Centraliser les chemins de fichiers. Aujourd'hui, ils sont codés en dur avec des `\\` Windows et dispersés dans une dizaine de classes. Créer une classe unique (par exemple `Paths`) construite avec `java.nio.file.Path`, à partir d'un dossier racine `resources` configurable (par défaut : le répertoire de lancement).
+- [ ] **4.8** 🟡 Finir la centralisation des chemins commencée en 0.1. Il reste les concaténations `pseudo + "\\" + fichier` dispersées dans les classes : les déplacer dans `ResourcePaths` (par exemple `salleDir(pseudo)` ou `salleFile(pseudo, nom)`) en utilisant `java.nio.file.Path`, pour supprimer les `\\` Windows.
 
 ## Phase 5 : industrialisation
 
@@ -87,7 +111,7 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 - [ ] **5.2** 🟡 Tests unitaires pour `Chrono`, `IndiceManager` et `Session`, et tests des appels web contre le faux serveur.
 - [ ] **5.3** 🟡 Migrer les sources en UTF-8.
 - [ ] **5.4** 🟡 Aligner la version de Java (l'Eclipse est configuré en 17, le CLAUDE.md parle de 21).
-- [ ] **5.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.1).
+- [ ] **5.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.2).
 - [ ] **5.6** 🟡 Vérifier avec le développeur du site que les webservices exigent une authentification (actuellement `wstescape` renvoie le nom et le téléphone du client sans jeton).
 
 ---
