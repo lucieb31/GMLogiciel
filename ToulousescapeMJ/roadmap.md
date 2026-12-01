@@ -109,6 +109,19 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
 - [ ] **2.4** 🟡 Fermer une `RoomView` ne doit pas quitter le logiciel (`DO_NOTHING_ON_CLOSE` ou `DISPOSE_ON_CLOSE`). Fichier : [RoomView.java](src/fr/toulousescape/ui/RoomView.java)
 - [x] ~~**2.5** NPE sur « Musique suivante »~~ : déplacée dans la phase Audio (A4).
 - [ ] **2.6** 🟡 Vérifier l'encodage des `.properties` de données (`FileReader`/`FileWriter` utilisent le charset par défaut, UTF-8 depuis Java 18) et fixer un charset explicite.
+- [ ] **2.7** 🟠 Les boutons ne doivent plus être coupés quand il y a beaucoup d'indices (aujourd'hui, la dernière ligne n'est pas visible en entier).
+
+  **Cause** : `FlowLayout` passe à la ligne mais calcule sa hauteur préférée sur une seule ligne. Le `BoxLayout` parent ne réserve donc pas la place des lignes suivantes. En plus, la fenêtre MJ est fixée à 800×800 sans barre de défilement ([MainView.java:58](src/fr/toulousescape/ui/MainView.java#L58)).
+
+  **Correctif** :
+  1. Créer `ui/WrapLayout.java` (ASCII), une sous-classe de `FlowLayout` qui calcule la hauteur réelle de toutes les lignes. L'utiliser à la place de `FlowLayout` dans :
+     - la liste des indices ([IndicesPanel.java:128](src/fr/toulousescape/ui/IndicesPanel.java#L128)) ;
+     - les interactions ([IndicesPanel.java:221](src/fr/toulousescape/ui/IndicesPanel.java#L221)) ;
+     - la liste des énigmes ([EnigmesPanel.java:53](src/fr/toulousescape/ui/EnigmesPanel.java#L53)).
+  2. Mettre le contenu de `MainView` dans un `JScrollPane` vertical. Le panneau principal implémente `Scrollable` pour suivre la largeur de la fenêtre, sinon `WrapLayout` ne passe jamais à la ligne. Remplacer la taille fixe par une taille initiale, pour que la fenêtre reste redimensionnable.
+  3. Séparer les boutons d'interactions de la ligne de contrôle (case « Ne pas compter », fermer, œil, Modifier, Bip, Alarme). Les interactions vont dans leur propre panneau `WrapLayout`, sous la ligne de contrôle, et les contrôles restent toujours visibles au même endroit.
+
+  **Vérification** : en « Session hors ligne », sur une énigme avec beaucoup d'indices et une salle avec beaucoup d'interactions, en redimensionnant la fenêtre. Les fichiers `IndicesPanel` et `EnigmesPanel` sont en Cp1252 : conserver cet encodage.
 
 ## Phase 3 : threading et audio
 
