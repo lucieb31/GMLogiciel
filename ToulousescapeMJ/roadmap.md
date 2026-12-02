@@ -310,7 +310,14 @@ Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'u
 - [ ] **6.1** 🟡 Build reproductible (Maven ou Gradle, ou au minimum un script) qui produit le JAR exécutable.
 - [ ] **6.2** 🟡 Tests unitaires pour `Chrono`, `IndiceManager` et `Session`, et tests des appels web contre le faux serveur.
 - [x] ~~**6.3** Migrer les sources en UTF-8~~ : déplacée dans la tâche 0.2.
-- [ ] **6.4** 🟡 Aligner la version de Java Depuis la suppression de la config Eclipse, VS Code compile avec le JDK par défaut du poste. Le CLAUDE.md parle de Java 21, et les postes de prod sont en 18 ou plus. Au besoin, fixer la version avec `java.configuration.runtimes`.
+- [ ] **6.4** 🟡 Passer tout le monde sur Java 25 (LTS). Aujourd'hui, `build-jar.bat` compile en `--release 17`, et VS Code utilise un JDK 23, qui n'a plus de mises à jour depuis mars 2025. La version des postes de prod n'a pas été relevée : « 17 ou plus » (doc d'installation) et « 18 ou plus » (0.2) sont des hypothèses.
+
+  Les étapes, **dans cet ordre** (un poste resté sur un Java plus ancien ne pourrait pas lancer un JAR compilé en 25, et la salle serait bloquée) :
+  1. Relever `java -version` sur chaque poste et le noter dans `docs/installation-prod.md`.
+  2. Installer Java 25 sur tous les postes de prod et sur le poste de développement. Dans VS Code, déclarer ce JDK comme runtime par défaut (`java.configuration.runtimes`, `"default": true`) dans `.vscode/settings.json`, et vérifier que le projet compile en 25.
+  3. Seulement ensuite, dans `build-jar.bat`, passer `--release 17` à `--release 25` (on garde le script plutôt que « Java: Export Jar »). Mettre à jour CLAUDE.md (« Java 21 » dans l'intro, section « Construire le JAR de livraison ») et `docs/installation-prod.md` (Java 25 exigé).
+
+  Vérification : `javap -v` sur une classe du JAR donne la version majeure 69, et le JAR démarre sur chaque poste (en « Session hors ligne » tant que 0.4 et 0.5 ne sont pas faites).
 - [ ] **6.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.4).
 - [ ] **6.6** 🟡 Vérifier avec le développeur du site que les webservices exigent une authentification (actuellement `wstescape` renvoie le nom et le téléphone du client sans jeton).
 
