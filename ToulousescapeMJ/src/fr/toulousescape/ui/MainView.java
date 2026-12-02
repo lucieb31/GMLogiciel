@@ -176,7 +176,7 @@ public class MainView extends JFrame {
 		configMenu.add(audioItem);
 		
 		JMenuItem propsItem = new JMenuItem("Session hors ligne");
-		propsItem.setToolTipText("Attention la session ne sera pas synchronisée avec le site");
+		propsItem.setToolTipText("Attention la session ne sera pas synchronisÃ©e avec le site");
 		propsItem.addActionListener(new ActionListener() {
 			
 			@Override
@@ -186,8 +186,8 @@ public class MainView extends JFrame {
 		});
 		configMenu.add(propsItem);
 
-		JMenuItem noStartItem = new JMenuItem("Désactiver la musique de lancement");
-		noStartItem.setToolTipText("La musique se relancera du début, mais le son de départ ne se lancera pas. Utilisez cette fonctionnalité si vous redémarrez le logiciel au milieu d'une session.");
+		JMenuItem noStartItem = new JMenuItem("DÃ©sactiver la musique de lancement");
+		noStartItem.setToolTipText("La musique se relancera du dÃ©but, mais le son de dÃ©part ne se lancera pas. Utilisez cette fonctionnalitÃ© si vous redÃ©marrez le logiciel au milieu d'une session.");
 		noStartItem.addActionListener(new ActionListener() {
 			
 			@Override
@@ -201,7 +201,7 @@ public class MainView extends JFrame {
 		final JFrame parent = this;
 		
 		JMenu salleMenu = new JMenu("Salle");
-		JMenuItem createItem = new JMenuItem("Créer une salle");
+		JMenuItem createItem = new JMenuItem("CrÃ©er une salle");
 		createItem.addActionListener(new ActionListener() {
 			
 			@Override
@@ -213,7 +213,7 @@ public class MainView extends JFrame {
 		salleMenu.add(createItem);
 		
 		JMenu indicesMenu = new JMenu("Administration");
-		JMenuItem changeEnigmes = new JMenuItem("Énigmes");
+		JMenuItem changeEnigmes = new JMenuItem("Ã‰nigmes");
 		
 		changeEnigmes.addActionListener(new ActionListener() {
 			

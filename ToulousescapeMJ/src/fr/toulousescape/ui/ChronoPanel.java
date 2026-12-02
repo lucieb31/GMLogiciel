@@ -61,7 +61,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 	Timer autoStartTimer;
 	boolean autoStartTimerRunning = false;
 	private int musicNumber = 0;
-	private static final String NO_SESSION_TEXT = "Récupérer une session pour pouvoir lancer le chrono.";
+	private static final String NO_SESSION_TEXT = "RÃ©cupÃ©rer une session pour pouvoir lancer le chrono.";
 	boolean paymentDialogFirstTime = true;
 	int players = 0;
 	JTextField sessionField;
@@ -171,7 +171,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 		System.out.println("PREAMBULE : "+hasPreambuleMusic);
 		if (hasPreambuleMusic) {
 			soundButton.setEnabled(false);
-			soundButton.setToolTipText("Veuillez récupérer la session avant de lancer la musique d'ambiance");
+			soundButton.setToolTipText("Veuillez rÃ©cupÃ©rer la session avant de lancer la musique d'ambiance");
 			soundButton.addActionListener(new ActionListener() {
 
 				@Override
@@ -199,7 +199,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 		}
 		
 		startButton.setEnabled(false);
-		startButton.setToolTipText("Veuillez récupérer la session avant de lancer le chrono");
+		startButton.setToolTipText("Veuillez rÃ©cupÃ©rer la session avant de lancer le chrono");
 		startButton.addActionListener(new ActionListener() {
 
 			@Override
@@ -320,7 +320,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 //				DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 //				JOptionPane.showMessageDialog(stopButton.getParent(),
 //						"Date : " + dateFormat.format(session.getDate()) + " Temps restant : "
-//								+ session.getRemainingTime() + "s Temps passé : " + formatTime(session.getTimeSpent())
+//								+ session.getRemainingTime() + "s Temps passÃ© : " + formatTime(session.getTimeSpent())
 //								+ " Nombre d'indice : " + session.getIndiceCount() + " \n" + session.getAllIndices());
 
 				// Reset all
@@ -459,7 +459,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 		timerSetterPanel.add(sessionField);
 		timerSetterPanel.add(sessionSearch);
 	
-		JLabel label = new JLabel("Durée du chrono : ");
+		JLabel label = new JLabel("DurÃ©e du chrono : ");
 		timerSetterPanel.add(label);
 
 		JTextField txtField = new JTextField();
@@ -482,7 +482,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 		
 		JPanel penalityPanel = new JPanel(new FlowLayout());
 
-		JLabel label2 = new JLabel("Pénalité : ");
+		JLabel label2 = new JLabel("PÃ©nalitÃ© : ");
 		penalityPanel.add(label2);
 
 		JTextField txtField2 = new JTextField();
@@ -538,7 +538,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 	private void initChangeTimePanel() {
 		JPanel penalityPanel = new JPanel(new FlowLayout());
 
-		JLabel label = new JLabel("Pénalité : ");
+		JLabel label = new JLabel("PÃ©nalitÃ© : ");
 		penalityPanel.add(label);
 
 		JTextField txtField = new JTextField();
@@ -687,7 +687,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			String amount = jsonAll.getString("amount");
 			String payment_type = jsonAll.getString("payment_type");
 			
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Session " + session + " synchronisée, infos :");
+			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Session " + session + " synchronisÃ©e, infos :");
 			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " " + firstname + " " + lastname);
 			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Phone " + phone);
 			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Players " + players);
@@ -724,11 +724,11 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			
 			String specialText = "";
 			if ("D".equals(special)) {
-				specialText = "Découverte - ";
+				specialText = "DÃ©couverte - ";
 			} else if ("A".equals(special)) {
 				specialText = "Version anglaise - ";
 			} else if ("B".equals(special)) {
-				specialText = "Découverte version anglaise - ";
+				specialText = "DÃ©couverte version anglaise - ";
 			}
 			String sessionInfos = (specialText +firstname+ " "+ lastname + " ("+phone+") "+players+" joueurs");
 			if (! "".equals(comment)) {
@@ -740,7 +740,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 				if (!paymentRegistered) {
 					sessionInfoLabel.setForeground(Color.RED);
 				}
-				alertText += "<br>"+ancv+" € de chèques vacances à  récupérer";
+				alertText += "<br>"+ancv+" â‚¬ de chÃ¨ques vacances Ã Â  rÃ©cupÃ©rer";
 				somethingToPay = true;
 			}
 			if (unpaid) {
@@ -750,7 +750,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 				if (! "".equals(alertText)) {
 					alertText += "<br>";
 				}
-				alertText += "Session non payée ("+amount+" €).";
+				alertText += "Session non payÃ©e ("+amount+" â‚¬).";
 				somethingToPay = true;
 			}
 			sessionInfoLabel.setText("<html>"+sessionInfos+alertText+"<html>");

@@ -40,7 +40,7 @@ public class SeeCluesDialog extends JDialog {
 	String indicesAsHtml;
 	public SeeCluesDialog(Component parent, String indicesAsHtml) {
 		this.indicesAsHtml = indicesAsHtml;
-		setTitle("Indices donnés");
+		setTitle("Indices donnÃ©s");
 
 	}
 	

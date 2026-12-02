@@ -83,7 +83,7 @@ public class ManageSalleDialog extends JDialog{
 		finalMusicPanel.add(finalMusicField);
 		mainPanel.add(finalMusicPanel);
 		
-		JButton createButton = new JButton("Créer la salle");
+		JButton createButton = new JButton("CrÃ©er la salle");
 		createButton.addActionListener(new ActionListener() {
 			
 			@Override
@@ -105,7 +105,7 @@ public class ManageSalleDialog extends JDialog{
 				
 				s.computePropFile();
 				createdSalle = s;
-				JOptionPane.showMessageDialog(mainPanel, "La salle a bien été créée");
+				JOptionPane.showMessageDialog(mainPanel, "La salle a bien Ã©tÃ© crÃ©Ã©e");
 				dispose();
 			}
 		});
@@ -127,7 +127,7 @@ public class ManageSalleDialog extends JDialog{
 	public void getEcranResolution(int nbEcran, Salle s)
 	{
 		List<JTextField> fields = new ArrayList<>();
-		JDialog resolutionDialog = new JDialog(this, "Résolution des écrans", true);
+		JDialog resolutionDialog = new JDialog(this, "RÃ©solution des Ã©crans", true);
 		JPanel mainPanel = new JPanel();
 		mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.PAGE_AXIS));
 		for (int i = 1; i <= nbEcran; i++) {
@@ -158,7 +158,7 @@ public class ManageSalleDialog extends JDialog{
 				s.setResolutionEcrans(resolutions);
 				if (!closeDialog)
 					JOptionPane.showMessageDialog(resolutionDialog,
-							"Attention vous devez entrer toutes les résolutions", "Résolution erreur",
+							"Attention vous devez entrer toutes les rÃ©solutions", "RÃ©solution erreur",
 							JOptionPane.ERROR_MESSAGE);
 				else
 					resolutionDialog.dispose();

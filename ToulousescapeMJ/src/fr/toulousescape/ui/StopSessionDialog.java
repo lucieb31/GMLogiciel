@@ -58,7 +58,7 @@ public class StopSessionDialog extends JDialog {
 		DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
 		JLabel infos = new JLabel("Date : " + dateFormat.format(finishedSession.getDate())
 		+ " - "+"Temps restant : " + finishedSession.getRemainingTime() + "s"
-		+ " - "+"Temps passé : " + formatTime(finishedSession.getTimeSpent()));
+		+ " - "+"Temps passÃ© : " + formatTime(finishedSession.getTimeSpent()));
 		mainPanel.add(infos);
 				
 		JLabel indices = new JLabel(finishedSession.getAllIndicesAsHTML());
@@ -66,7 +66,7 @@ public class StopSessionDialog extends JDialog {
 		mainPanel.add(jsp);
 
 		JPanel indicesPanel = new JPanel(new FlowLayout());
-		JLabel realIndicesLabel = new JLabel("Indices à comptabiliser :");
+		JLabel realIndicesLabel = new JLabel("Indices Ã  comptabiliser :");
 		realIndicesField = new JTextField(4);
 		realIndicesField.setText(""+finishedSession.getIndiceCount());
 		indicesPanel.add(realIndicesLabel);
@@ -76,7 +76,7 @@ public class StopSessionDialog extends JDialog {
 		JPanel victoryPanel = new JPanel(new FlowLayout());
 		ButtonGroup victoryGroup = new ButtonGroup();
 		perduButton = new JRadioButton("Perdu");
-		gagneButton = new JRadioButton("Gagné");
+		gagneButton = new JRadioButton("GagnÃ©");
 		victoryPanel.add(perduButton);
 		victoryPanel.add(gagneButton);
 		victoryGroup.add(perduButton);
@@ -98,7 +98,7 @@ public class StopSessionDialog extends JDialog {
 		mainPanel.add(timePanel);
 		
 		JPanel bonusPanel = new JPanel(new FlowLayout());
-		JLabel bonusLabel = new JLabel("Bonus (P = partition, S = sauver le monde, X = trésors, O = objet)");
+		JLabel bonusLabel = new JLabel("Bonus (P = partition, S = sauver le monde, X = trÃ©sors, O = objet)");
 		bonusField = new JTextField(4);
 		bonusPanel.add(bonusLabel);
 		bonusPanel.add(bonusField);
@@ -126,7 +126,7 @@ public class StopSessionDialog extends JDialog {
 		if (finishedSession.getId() != 0) {
 			okButton = new JButton("Clore la session");		
 		} else {
-			okButton = new JButton("Fermer (attention à clore la session sur le site)");
+			okButton = new JButton("Fermer (attention Ã  clore la session sur le site)");
 		}
 		okButton.setEnabled(true);
 		

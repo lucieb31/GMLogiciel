@@ -13,9 +13,9 @@ set OUT=..\toulousescape_v%~1.jar
 if exist build rmdir /s /q build
 mkdir build\classes
 
-rem 1. Compilation (sources en Cp1252 jusqu'a la tache 0.2 de la roadmap)
+rem 1. Compilation (sources en UTF-8)
 dir /s /b src\*.java > build\sources.txt
-javac --release 17 -encoding Cp1252 -nowarn -cp "libs/*" -d build\classes @build\sources.txt
+javac --release 17 -encoding UTF-8 -nowarn -cp "libs/*" -d build\classes @build\sources.txt
 if errorlevel 1 goto erreur
 
 rem 2. Dependances extraites dans le JAR (sauf sources, javadoc et tests)

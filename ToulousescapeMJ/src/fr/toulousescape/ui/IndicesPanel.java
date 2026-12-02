@@ -198,7 +198,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 		});
 		addIndicePanel.add(valid);
 		JButton see = new JButton(new ImageIcon(Images.SEE_IMG));
-		see.setToolTipText("Voir les indices déjà  envoyés");
+		see.setToolTipText("Voir les indices dÃ©jÃ Â  envoyÃ©s");
 		see.addActionListener(new ActionListener() {
 
 			@Override

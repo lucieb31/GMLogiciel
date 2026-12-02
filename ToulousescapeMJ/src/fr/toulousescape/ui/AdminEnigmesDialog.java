@@ -50,10 +50,10 @@ public class AdminEnigmesDialog extends JDialog {
 	private void initDialog() {
 		JPanel mainPanel = new JPanel();
 		mainPanel.setLayout(new BoxLayout(mainPanel,BoxLayout.PAGE_AXIS));
-		this.setTitle("Administration des énigmes");
+		this.setTitle("Administration des Ã©nigmes");
 		//this.setPreferredSize(new Dimension(800,600));
 		listPanel = new JPanel();
-		JLabel title = new JLabel("Énigmes");
+		JLabel title = new JLabel("Ã‰nigmes");
 		mainPanel.add(title);
 		listPanel.setLayout(new FlowLayout());
 		loadEnigmes();
@@ -65,9 +65,9 @@ public class AdminEnigmesDialog extends JDialog {
 				saveUpdates();
 			}
 		});
-		detailsPanel.add(new JLabel("Nom de l'énigme :"));
+		detailsPanel.add(new JLabel("Nom de l'Ã©nigme :"));
 		detailsPanel.add(nameField);
-		detailsPanel.add(new JLabel("Placer après :"));
+		detailsPanel.add(new JLabel("Placer aprÃ¨s :"));
 		detailsPanel.add(emplacementBox);
 		detailsPanel.add(validateButton);
 		detailsPanel.setVisible(false);
@@ -95,8 +95,8 @@ public class AdminEnigmesDialog extends JDialog {
 		modifiedPosition = 0;
 		int justBefore = 0;
 		int determinedJustBefore = 0;
-		String labelTitle  = "Nouvelle énigme";
-		String enigmeName = "Nouvelle énigme";
+		String labelTitle  = "Nouvelle Ã©nigme";
+		String enigmeName = "Nouvelle Ã©nigme";
 		int enigmeIndex = 0;
 		int enigmeId = 0;
 		int greatestId = 0;
@@ -105,7 +105,7 @@ public class AdminEnigmesDialog extends JDialog {
 			if (e.getId() == id) {
 				selected = e;
 				modifiedPosition = i;
-				labelTitle = "énigme "+selected.getName();
+				labelTitle = "Ã©nigme "+selected.getName();
 				enigmeName = selected.getName();
 				enigmeIndex = selected.getIndex();
 				enigmeId = selected.getId ();
@@ -206,7 +206,7 @@ public class AdminEnigmesDialog extends JDialog {
 			listPanel.add(button);
 		}
 		// Add enigme button
-		JButton button = new JButton("Nouvelle énigme");
+		JButton button = new JButton("Nouvelle Ã©nigme");
 		button.setBackground(Color.white);
 		button.addActionListener(new ActionListener() {
 			

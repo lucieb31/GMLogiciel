@@ -117,7 +117,7 @@ public class PaymentDialog extends JDialog {
 		mainPanel.add(lessPlayersPanel);
 		lessPlayersPanel.setVisible(false);
 		
-		JLabel morePlayerLabel = new JLabel("Chaque joueur supplémentaire doit régler : 30");
+		JLabel morePlayerLabel = new JLabel("Chaque joueur supplÃ©mentaire doit rÃ©gler : 30");
 		logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " Price category " + sessionMap.get("price_category"));
 //		new Integer(sessionMap.get("price_category"));
 		morePlayerLabel.setForeground(Color.RED);
@@ -126,26 +126,26 @@ public class PaymentDialog extends JDialog {
 		morePlayersPanel.setVisible(false);
 		
 		if(! "0".equals(sessionMap.get("ancv"))) {
-			logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " Y a "+ sessionMap.get("ancv") + " ANCV à récupérer");
-			JLabel ancvLabel = new JLabel(sessionMap.get("ancv")+" € en chèques vacances à récupérer");
+			logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " Y a "+ sessionMap.get("ancv") + " ANCV Ã  rÃ©cupÃ©rer");
+			JLabel ancvLabel = new JLabel(sessionMap.get("ancv")+" â‚¬ en chÃ¨ques vacances Ã  rÃ©cupÃ©rer");
 			ancvLabel.setForeground(Color.RED);
 			ancvAmount = new Integer(sessionMap.get("ancv"));
 			mainPanel.add(ancvLabel);
 		}
 		logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " unpaid ? " + sessionMap.get("unpaid"));
 		if("1".equals(sessionMap.get("unpaid"))) {
-			logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " Il reste " + sessionMap.get("amount") + " à payer");
-			JLabel toPayLabel = new JLabel(sessionMap.get("amount")+" € à régler sur place (et / ou facture à envoyer)");
+			logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " Il reste " + sessionMap.get("amount") + " Ã  payer");
+			JLabel toPayLabel = new JLabel(sessionMap.get("amount")+" â‚¬ Ã  rÃ©gler sur place (et / ou facture Ã  envoyer)");
 			toPayLabel.setForeground(Color.RED);
 			unpaidAmount = Integer.valueOf(sessionMap.get("amount"));
 			mainPanel.add(toPayLabel);
 		}
-		JLabel payments = new JLabel("Paiements complémentaires sur place");
+		JLabel payments = new JLabel("Paiements complÃ©mentaires sur place");
 		
 		JPanel paymentPanel = new JPanel(new FlowLayout());
 		JLabel ancv = new JLabel("ANCV : ");
-		JLabel esp = new JLabel("Espèces : ");
-		JLabel ch = new JLabel("Chèque : ");
+		JLabel esp = new JLabel("EspÃ¨ces : ");
+		JLabel ch = new JLabel("ChÃ¨que : ");
 		JLabel cb = new JLabel("CB : ");
 		cbF = new JTextField("0",3);
 		espF = new JTextField("0",3);
@@ -305,7 +305,7 @@ public class PaymentDialog extends JDialog {
 		String error = "";
 		if (lessPlayersPanel.isVisible()) {
 			if (!discountButton.isSelected() && ! noDiscountButton.isSelected()) {
-				error += "Choisir si un avoir doit être envoyé ou non.<br><br>";
+				error += "Choisir si un avoir doit Ãªtre envoyÃ© ou non.<br><br>";
 			}
 		}
 		// Check amounts to pay
@@ -314,10 +314,10 @@ public class PaymentDialog extends JDialog {
 		float indication = new Float(chF.getText()) + new Float(cbF.getText()) + new Float(ancvF.getText()) + new Float(espF.getText());
 		
 		if ( total != indication && !invoiceButton.isSelected()) {
-			error += "Montants non valides : "+indication+"€ payés, "+total+"€ attendus.<br><br>";
+			error += "Montants non valides : "+indication+"â‚¬ payÃ©s, "+total+"â‚¬ attendus.<br><br>";
 		}
 		if (!invoiceButton.isSelected() && ! noInvoiceButton.isSelected()) {
-			error += "Choisir si une facture doit être envoyée ou non.<br><br>";
+			error += "Choisir si une facture doit Ãªtre envoyÃ©e ou non.<br><br>";
 		}
 		if (! "".equals(error)){
 			if (alreadyTried) {

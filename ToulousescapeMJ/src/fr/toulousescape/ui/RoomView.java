@@ -14,11 +14,11 @@ public class RoomView extends JFrame
 		super();
 		setTitle(name);
 		setUndecorated(true);
-		//Changer le premier chiffre pour déplacement vers la droite
+		//Changer le premier chiffre pour dÃ©placement vers la droite
 		setLocation(rightLocation, 0);
 		setVisible(true);
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
-		//Changer en fonction de la résolution des écrans
+		//Changer en fonction de la rÃ©solution des Ã©crans
 		setPreferredSize(new Dimension(1920, 1080));
 //		setLayout(new GridBagLayout());
 //		GridBagConstraints constraints = new GridBagConstraints();

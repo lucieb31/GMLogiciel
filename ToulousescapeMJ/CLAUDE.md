@@ -8,13 +8,13 @@ Logiciel de Maître du Jeu (MJ) pour les salles d'escape game Toulousescape : un
 
 ## Build et exécution
 
-Il n'y a ni Maven, ni Gradle, ni configuration Eclipse. Le projet s'ouvre dans VS Code (dossier `ToulousescapeMJ/`) avec l'extension Java, qui le traite en « dossier non géré ». [.vscode/settings.json](.vscode/settings.json) déclare les sources (`src`), la sortie (`bin`), les dépendances (tous les JAR de [libs/](libs/), via `libs/**/*.jar`) et l'encodage Cp1252 des fichiers Java. VS Code compile avec le JDK par défaut du poste. Après une modification de ces réglages, lancer « Java: Clean Java Language Server Workspace ». Il n'y a pas de tests.
+Il n'y a ni Maven, ni Gradle, ni configuration Eclipse. Le projet s'ouvre dans VS Code (dossier `ToulousescapeMJ/`) avec l'extension Java, qui le traite en « dossier non géré ». [.vscode/settings.json](.vscode/settings.json) déclare les sources (`src`), la sortie (`bin`), les dépendances (tous les JAR de [libs/](libs/), via `libs/**/*.jar`) et l'encodage UTF-8 des fichiers Java. VS Code compile avec le JDK par défaut du poste. Après une modification de ces réglages, lancer « Java: Clean Java Language Server Workspace ». Il n'y a pas de tests.
 
-**La plupart des sources sont encodées en Windows-1252 (Cp1252)** (quelques-unes, comme `LoadConfig` et `LoadProperties`, sont en UTF-8, avec des accents seulement dans les commentaires). Compiler en UTF-8 échoue sur les accents. Conserver cet encodage quand on modifie un fichier.
+Les sources sont en **UTF-8 avec des fins de ligne CRLF**. Conserver les deux quand on modifie un fichier.
 
 ```bash
 # Compiler (depuis ToulousescapeMJ/)
-javac -encoding Cp1252 -cp "libs/*" -d bin $(find src -name "*.java")
+javac -encoding UTF-8 -cp "libs/*" -d bin $(find src -name "*.java")
 
 # Lancer : le répertoire de travail DOIT être GMLogiciel/ (le parent), comme pour les JAR de prod,
 # car les chemins relatifs pointent vers GMLogiciel/resources/ (racine par défaut, voir plus bas)
@@ -41,6 +41,8 @@ Avant de livrer, tester le JAR en « Session hors ligne » uniquement (voir « A
 ## Fichiers de données (hors git)
 
 Toutes les données sont sous une **racine** donnée par `util/ResourcePaths`. `ResourcePaths.ROOT` vaut la propriété système `-Dtoulousescape.resources=<dossier>`, ou `resources` par défaut, résolu depuis le répertoire de lancement. En prod, il n'y a pas de propriété : la racine est donc `resources/` à côté du JAR. Sous la racine, les chemins sont construits avec des `\\` Windows.
+
+Tous les `.properties` sont lus et écrits en UTF-8 par `util/PropertiesFiles` : ne pas utiliser `FileReader` ou `FileWriter` directement. Un ancien fichier en Cp1252 est converti en UTF-8 à sa première lecture, et l'original est gardé sous `<fichier>.cp1252.bak`.
 
 - `<racine>/config.properties` : `first_start` et `salle.selected` (pseudo de la salle active), lus par `LoadConfig`.
 - `<racine>/<pseudo>.properties` : la configuration de la salle (clés définies dans `util/SallesProperties` : écrans, musiques, couleurs, sortie audio, nombre d'indices et d'énigmes).

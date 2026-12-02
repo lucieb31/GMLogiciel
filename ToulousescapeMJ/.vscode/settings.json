@@ -3,9 +3,9 @@
     "java.project.sourcePaths": ["src"],
     "java.project.outputPath": "bin",
     "java.project.referencedLibraries": ["libs/**/*.jar"],
-    // Sources en Cp1252 jusqu'à la tâche 0.2 de la roadmap (passage en UTF-8).
+    // Sources en UTF-8 (tâche 0.2 de la roadmap).
     "java.project.encoding": "setDefault",
     "[java]": {
-        "files.encoding": "windows1252"
+        "files.encoding": "utf8"
     }
 }

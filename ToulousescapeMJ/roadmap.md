@@ -7,7 +7,7 @@ Feuille de route issue de l'analyse du code (novembre 2026). Elle est **relue av
 - On traite les phases dans l'ordre. Dans une phase, les tâches sont classées de la plus à la moins prioritaire.
 - **Webservices** (tâches marquées 🌐) : toute modification est proposée et validée avant d'être faite. On ne la teste jamais contre toulousescape.fr, uniquement contre le faux serveur de la phase 0 (voir CLAUDE.md).
 - Une tâche terminée est cochée `[x]`, avec la date et le commit.
-- Les sources sont en Cp1252 tant que la tâche 0.2 (passage en UTF-8) n'est pas faite : conserver cet encodage jusque-là.
+- Les sources sont en UTF-8 avec des fins de ligne CRLF depuis la tâche 0.2. Les `.properties` passent par `util/PropertiesFiles`.
 
 Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux webservices
 
@@ -40,7 +40,7 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
   Vérification : compilation, puis `git diff` (seuls les chemins changent, Cp1252 et CRLF préservés).
 
-- [ ] **0.2** 🔴 Tout passer en UTF-8 : fichiers de données et sources. **À faire juste après 0.1.**
+- [x] **0.2** 🔴 (2026-12-02, parties A et B ; la C reste avec 0.4) Tout passer en UTF-8 : fichiers de données et sources. **À faire juste après 0.1.** ⚠️ Reste à vérifier dans l'interface : les accents dans la fenêtre MJ et sur l'écran de la salle.
 
   **Bug actif en prod.** Les postes tournent en Java 18 ou plus, où `FileReader` et `FileWriter` utilisent UTF-8 par défaut. Or les fichiers de données ont des encodages mélangés. Constaté dans `GMLogiciel/resources/` le 2026-12-01 :
   - `TP/indices.properties`, `TP.properties` et `RT_test/RT/indices.properties` sont en Cp1252 ;
@@ -334,3 +334,5 @@ Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'u
 | 2026-12-02 | (hors roadmap) | — | `build-jar.bat <version>` remplace l'export Eclipse : `javac --release 17`, dépendances extraites dans le JAR. Testé : classes en version 61 (Java 17), services mp3spi présents. Application non lancée (URL de prod). Doc dans CLAUDE.md. |
 | 2026-12-02 | 5.1 | (aucun code) | Maquette E : bandeau immersif de C (affiche floutée, nom, chrono, Start/Pause/Stop, session) et zones énigmes, indices et interactions de D inchangées. |
 | 2026-12-02 | 5.1 | (aucun code) | Maquette E validée par l'utilisatrice. |
+| 2026-12-02 | 0.2 A | 0d41a53 | `util/PropertiesFiles` : toutes les lectures et écritures de `.properties` en UTF-8, et conversion à la première lecture d'un fichier Cp1252 (original gardé en `.cp1252.bak`, conversion journalisée). Testé sur une copie des 11 `.properties` de TP et RT : contenu identique à une lecture de référence, `.bak` identique à l'original, deuxième lecture sans effet, fichiers déjà en UTF-8 non modifiés. Donnée abîmée trouvée dans l'original : l'indice 130 de TP contient « Ã§a » (à corriger à la main). |
+| 2026-12-02 | 0.2 B | (ce commit) | 16 sources converties de Cp1252 en UTF-8, en gardant le CRLF (aller-retour sans perte). Les classes compilées en UTF-8 sont identiques à l'octet près à celles compilées avant en Cp1252. `settings.json`, `build-jar.bat` et CLAUDE.md passés en UTF-8. Vérification dans l'interface encore à faire. |

@@ -53,19 +53,19 @@ public class MusicUI extends JDialog {
 		nameLabel.setPreferredSize(new Dimension(200, 30));
 		JButton stopButton;
 		if (threadsList.get(idx).isAlive()) {
-			stopButton = new JButton("Forcer l'arrêt");
+			stopButton = new JButton("Forcer l'arrÃªt");
 			stopButton.addActionListener(new ActionListener() {
 
 				@Override
 				public void actionPerformed(ActionEvent e) {
 					threadsList.get(idx).stop();
-					buttonsList.get(idx).setText("Stoppé");
+					buttonsList.get(idx).setText("StoppÃ©");
 					buttonsList.get(idx).setEnabled(false);
 					
 				}
 			});
 		} else {
-			stopButton = new JButton("Stoppé");
+			stopButton = new JButton("StoppÃ©");
 			stopButton.setEnabled(false);
 		}
 		stopButton.setPreferredSize(new Dimension(120,30));

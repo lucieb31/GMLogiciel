@@ -9,7 +9,7 @@ public class ViewUtils {
 	public static List<String> getGameMasterNames()
 	{
 		List<String> gms = new ArrayList<>();
-		gms.add(new GameMaster("Barthas", "Jérôme").getNameToDisplay());
+		gms.add(new GameMaster("Barthas", "JÃ©rÃ´me").getNameToDisplay());
 		gms.add(new GameMaster("Durbize", "Sandrine").getNameToDisplay());
 		gms.add(new GameMaster("Legrand", "Maxime").getNameToDisplay());
 		gms.add(new GameMaster("Derioz", "Thibault").getNameToDisplay());

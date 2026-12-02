@@ -51,7 +51,7 @@ public class AudioOutputUI extends JDialog {
 			@Override
 			public void windowClosing(WindowEvent e) {
 				JOptionPane.showMessageDialog(dialogPanel.getParent(),
-						"La sortie audio n'a pas été modifiée");
+						"La sortie audio n'a pas Ã©tÃ© modifiÃ©e");
 			}
 		});
 		

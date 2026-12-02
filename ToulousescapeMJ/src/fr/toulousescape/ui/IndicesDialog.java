@@ -88,7 +88,7 @@ public class IndicesDialog extends JDialog {
 				if (indicesImgToAdd.isEmpty())
 				{
 					JOptionPane.showMessageDialog(addPanel,
-							"Attention pour les indices images vérifiez bien que le nom soit le bon.\nPlacer les images dans le dossier resources\\[dossier de la salle]");
+							"Attention pour les indices images vÃ©rifiez bien que le nom soit le bon.\nPlacer les images dans le dossier resources\\[dossier de la salle]");
 				}
 				JPanel textIndicePanel = new JPanel();
 				GridLayout layout = new GridLayout(2, 2);
@@ -125,7 +125,7 @@ public class IndicesDialog extends JDialog {
 				if (indicesImgToAdd.isEmpty())
 				{
 					JOptionPane.showMessageDialog(addPanel,
-							"Attention pour les indices son vérifiez bien que le nom soit le bon.\nPlacer les son dans le dossier resources\\[dossier de la salle]");
+							"Attention pour les indices son vÃ©rifiez bien que le nom soit le bon.\nPlacer les son dans le dossier resources\\[dossier de la salle]");
 				}
 				JPanel textIndicePanel = new JPanel();
 				GridLayout layout = new GridLayout(2, 2);
@@ -202,7 +202,7 @@ public class IndicesDialog extends JDialog {
 					}
 				}
 				indiceManager.writeIndiceInFile(indicesTextToWrite, indicesImgToWrite, indicesSonToWrite);
-				JOptionPane.showMessageDialog(indicesPanel, "Les indices ont été ajoutés. Vous devez rafraichir la liste d'indice.");
+				JOptionPane.showMessageDialog(indicesPanel, "Les indices ont Ã©tÃ© ajoutÃ©s. Vous devez rafraichir la liste d'indice.");
 				dispose();
 			}
 		});
@@ -227,7 +227,7 @@ public class IndicesDialog extends JDialog {
 		indicesImgToAdd = new HashMap<>();
 		indicesSonToAdd = new HashMap<>();
 		
-		setTitle("Création d'indices");
+		setTitle("CrÃ©ation d'indices");
 		
 		JPanel mainPanel = new JPanel();
 		mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.PAGE_AXIS));
@@ -274,7 +274,7 @@ public class IndicesDialog extends JDialog {
 					}
 				}
 				indiceManager.removeIndice(indicesToRemove);	
-				JOptionPane.showMessageDialog(indicesPanel, "Les indices ont été supprimés. Vous devez rafraichir la liste d'indice.");
+				JOptionPane.showMessageDialog(indicesPanel, "Les indices ont Ã©tÃ© supprimÃ©s. Vous devez rafraichir la liste d'indice.");
 				dispose();
 			}
 		});
@@ -314,7 +314,7 @@ public class IndicesDialog extends JDialog {
 	
 	public void openAsUpdate()
 	{
-		setTitle("Mise à jour d'indices");
+		setTitle("Mise Ã  jour d'indices");
 		
 		JPanel mainPanel =  new JPanel();
 		mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.PAGE_AXIS));
@@ -349,7 +349,7 @@ public class IndicesDialog extends JDialog {
 					indicesToUpdate.add(indice);
 				}
 				indiceManager.updateIndices(indicesToUpdate);	
-				JOptionPane.showMessageDialog(indicesPanel, "Les indices ont été modifiés. Vous devez rafraichir la liste d'indice.");
+				JOptionPane.showMessageDialog(indicesPanel, "Les indices ont Ã©tÃ© modifiÃ©s. Vous devez rafraichir la liste d'indice.");
 				dispose();
 			}
 		});
@@ -422,7 +422,7 @@ public class IndicesDialog extends JDialog {
 	
 	public void openAsView()
 	{
-		setTitle("Mise à jour d'indices");
+		setTitle("Mise Ã  jour d'indices");
 		
 		JPanel mainPanel =  new JPanel();
 		mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.PAGE_AXIS));

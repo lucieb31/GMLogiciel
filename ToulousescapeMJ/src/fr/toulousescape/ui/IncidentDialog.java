@@ -62,7 +62,7 @@ public class IncidentDialog extends JDialog {
 		alertPanel.add(alertLabel);
 		alertPanel.add(alertField);
 		mainPanel.add(alertPanel);
-		JLabel discountLabel = new JLabel("Code cadeau donné (si pas de code, laisser vide)");
+		JLabel discountLabel = new JLabel("Code cadeau donnÃ© (si pas de code, laisser vide)");
 		discountField = new JTextField(10);
 		discountField.setText(session.getDiscount());
 		JPanel discountPanel = new JPanel();
