@@ -1,0 +1,11 @@
+{
+    // Projet Java sans Maven ni Gradle : l'extension Java le traite en « dossier non géré ».
+    "java.project.sourcePaths": ["src"],
+    "java.project.outputPath": "bin",
+    "java.project.referencedLibraries": ["libs/**/*.jar"],
+    // Sources en Cp1252 jusqu'à la tâche 0.2 de la roadmap (passage en UTF-8).
+    "java.project.encoding": "setDefault",
+    "[java]": {
+        "files.encoding": "windows1252"
+    }
+}

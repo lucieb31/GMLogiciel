@@ -18,7 +18,6 @@
             "name": "Main - TP",
             "request": "launch",
             "mainClass": "fr.toulousescape.Main",
-            "projectName": "ToulousescapeMJ",
             "cwd": "${workspaceFolder}/.."
         },
         {
@@ -27,7 +26,6 @@
             "name": "Main - RT_test",
             "request": "launch",
             "mainClass": "fr.toulousescape.Main",
-            "projectName": "ToulousescapeMJ",
             "cwd": "${workspaceFolder}/..",
             "vmArgs": "-Dtoulousescape.resources=resources/RT_test"
         }

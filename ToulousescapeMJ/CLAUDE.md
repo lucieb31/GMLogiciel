@@ -8,7 +8,7 @@ Logiciel de Maître du Jeu (MJ) pour les salles d'escape game Toulousescape : un
 
 ## Build et exécution
 
-Il n'y a ni Maven ni Gradle : c'est un projet Eclipse, ouvert dans VS Code grâce à l'extension Java qui lit [.classpath](.classpath). Les dépendances sont des JAR dans [libs/](libs/), référencés en chemins **relatifs** dans `.classpath`. Une entrée vers un JAR absent casse la résolution de *tous* les imports dans VS Code, y compris `java.awt`. Il n'y a pas de tests.
+Il n'y a ni Maven, ni Gradle, ni configuration Eclipse. Le projet s'ouvre dans VS Code (dossier `ToulousescapeMJ/`) avec l'extension Java, qui le traite en « dossier non géré ». [.vscode/settings.json](.vscode/settings.json) déclare les sources (`src`), la sortie (`bin`), les dépendances (tous les JAR de [libs/](libs/), via `libs/**/*.jar`) et l'encodage Cp1252 des fichiers Java. VS Code compile avec le JDK par défaut du poste. Après une modification de ces réglages, lancer « Java: Clean Java Language Server Workspace ». Il n'y a pas de tests.
 
 **La plupart des sources sont encodées en Windows-1252 (Cp1252)** (quelques-unes, comme `LoadConfig` et `LoadProperties`, sont en UTF-8, avec des accents seulement dans les commentaires). Compiler en UTF-8 échoue sur les accents. Conserver cet encodage quand on modifie un fichier.
 
@@ -21,7 +21,22 @@ javac -encoding Cp1252 -cp "libs/*" -d bin $(find src -name "*.java")
 cd .. && java -cp "ToulousescapeMJ/bin;ToulousescapeMJ/libs/*" fr.toulousescape.Main
 ```
 
-La livraison se fait sous forme de JAR exécutable (exemples : `../toulousescape_v31.1.jar`), exporté depuis l'IDE.
+### Construire le JAR de livraison
+
+La livraison est un JAR exécutable unique, dépendances incluses (exemple : `../toulousescape_v31.1.jar`). Il se construit avec [build-jar.bat](build-jar.bat), depuis une invite de commandes ou le terminal de VS Code ouvert dans `ToulousescapeMJ/` :
+
+```bat
+build-jar.bat 32
+```
+
+Cette commande crée `GMLogiciel/toulousescape_v32.jar`. Le script :
+- compile `src/` avec `javac --release 17`, car les postes de prod ont Java 17 ou plus ;
+- extrait dans le JAR tous les JAR de `libs/`, sauf les `-sources`, `-javadoc` et `-junit`. Cela garde les fichiers `META-INF/services` de mp3spi, sans lesquels les MP3 ne se lisent pas ;
+- travaille dans `build/` (ignoré par git), qu'il supprime à la fin.
+
+Ne pas utiliser « Java: Export Jar » de VS Code. Sans configuration Eclipse, il compile avec le JDK de VS Code (23 sur le poste de développement), et le JAR ne démarrerait pas sur un poste en Java 17.
+
+Avant de livrer, tester le JAR en « Session hors ligne » uniquement (voir « Appels au site web »).
 
 ## Fichiers de données (hors git)
 

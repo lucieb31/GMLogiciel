@@ -60,7 +60,7 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
   **B. Sources** 🟠 (remplace l'ancienne 6.3)
   - Convertir les fichiers `.java` de Cp1252 en UTF-8, en gardant les fins de ligne CRLF.
-  - Passer `.settings/org.eclipse.core.resources.prefs` en UTF-8, ajouter `"files.encoding": "utf8"` aux réglages VS Code du projet, et vérifier que l'export du JAR depuis l'IDE utilise UTF-8.
+  - Dans `.vscode/settings.json`, passer `"[java]": { "files.encoding" }` de `windows1252` à `utf8`, et dans `build-jar.bat`, passer `-encoding Cp1252` à `-encoding UTF-8`.
   - Mettre à jour CLAUDE.md : commande `javac -encoding UTF-8` et suppression de l'avertissement sur le Cp1252.
   - Vérification : la compilation passe en UTF-8 ; dans `git diff --ignore-all-space`, seuls les caractères accentués changent ; les textes accentués de l'interface s'affichent correctement.
   - À faire **avant 0.3** : la 0.3 modifie presque tous les fichiers (remplacement des `System.out`), et il vaut mieux qu'elle travaille directement en UTF-8.
@@ -247,7 +247,7 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   - `IndicesDialog` (jamais instancié), avec `writeIndiceInFile` et `removeIndice` ;
   - `ToulousescapeLogger` vide, `GameMaster`, `initChangeTimePanel` ;
   - les gros blocs commentés et les imports `jdom2`.
-- [ ] **4.4** 🟡 Supprimer les JAR inutilisés de `libs/` et de `.classpath` (httpclient*, httpcore, httpmime, fluent-hc, vlcj*, jna*, json-lib, jdom*, commons-*, slf4j). Ne garder que `org.json`, `mp3spi`, `jl` et `tritonus-utils`. Garder vlcj et jna tant que le plan B audio (A9) n'est pas écarté.
+- [ ] **4.4** 🟡 Supprimer les JAR inutilisés de `libs/` (`.vscode/settings.json` prend tous les `libs/**/*.jar`, rien d'autre à modifier) (httpclient*, httpcore, httpmime, fluent-hc, vlcj*, jna*, json-lib, jdom*, commons-*, slf4j). Ne garder que `org.json`, `mp3spi`, `jl` et `tritonus-utils`. Garder vlcj et jna tant que le plan B audio (A9) n'est pas écarté.
 - [x] ~~**4.5** Logs~~ : remontée en priorité et détaillée dans la tâche 0.3.
 - [ ] **4.6** 🟡 Supplément par joueur : ne plus coder 30 € en dur, tenir compte de `price_category`.
 - [ ] **4.7** 🟡 Sortir la logique métier des classes Swing. `ChronoPanel` (826 lignes) mélange l'interface, la gestion des musiques (préambule, ambiance, début, éléments, fin), la récupération de session et le paiement. Extraire :
@@ -282,7 +282,7 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
 
 Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'un coup d'œil** (couleur, nom, logo), pour éviter de se tromper de poste ou de salle. Le choix de la bibliothèque graphique se fera sur maquette.
 
-- [x] **5.1** 🟠 Maquettes (2026-12-01, canevas privé : https://claude.ai/artifact/7cNDB5NdZPNSJW2eVScvaw). Proposer 2 ou 3 maquettes interactives (pages HTML) de la fenêtre MJ, avec la même fenêtre déclinée pour 2 salles (par exemple TP et RT) :
+- [x] **5.1** 🟠 Maquettes (2026-12-01, canevas : https://claude.ai/artifact/7cNDB5NdZPNSJW2eVScvaw). **Maquette retenue le 2026-12-02 : E**, soit le bandeau immersif de C (affiche floutée, nom de la salle, chrono, Start/Pause/Stop, session), une ligne de réglages (session, durée, musique), puis les énigmes, les indices et les interactions dans la même disposition qu'aujourd'hui (maquette D). La suite (5.2 et au-delà) reste à décider. Proposer 2 ou 3 maquettes interactives (pages HTML) de la fenêtre MJ, avec la même fenêtre déclinée pour 2 salles (par exemple TP et RT) :
   - un bandeau d'en-tête aux couleurs de la salle (nom, logo, couleur d'accent), et le nom de la salle dans la barre de titre ;
   - une réorganisation des zones (chrono, énigmes, indices, interactions, musique), qui tient compte de 2.7 (plus de boutons coupés) ;
   - un rendu clair et un rendu sombre ;
@@ -310,7 +310,7 @@ Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'u
 - [ ] **6.1** 🟡 Build reproductible (Maven ou Gradle, ou au minimum un script) qui produit le JAR exécutable.
 - [ ] **6.2** 🟡 Tests unitaires pour `Chrono`, `IndiceManager` et `Session`, et tests des appels web contre le faux serveur.
 - [x] ~~**6.3** Migrer les sources en UTF-8~~ : déplacée dans la tâche 0.2.
-- [ ] **6.4** 🟡 Aligner la version de Java (l'Eclipse est configuré en 17, le CLAUDE.md parle de 21).
+- [ ] **6.4** 🟡 Aligner la version de Java Depuis la suppression de la config Eclipse, VS Code compile avec le JDK par défaut du poste. Le CLAUDE.md parle de Java 21, et les postes de prod sont en 18 ou plus. Au besoin, fixer la version avec `java.configuration.runtimes`.
 - [ ] **6.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.4).
 - [ ] **6.6** 🟡 Vérifier avec le développeur du site que les webservices exigent une authentification (actuellement `wstescape` renvoie le nom et le téléphone du client sans jeton).
 
@@ -322,3 +322,8 @@ Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'u
 |---|---|---|---|
 | 2026-12-01 | 5.1 | (aucun code) | 3 directions (A bandeau, B poste de pilotage, C immersif) × TP / RT, clair et sombre, signalement du serveur de test, écran joueurs. Choix à faire en 5.2. |
 | 2026-12-02 | 0.1 | e6f6aa5 | `util/ResourcePaths` (`-Dtoulousescape.resources`, `resources` par défaut). Les chemins reviennent à l'organisation de prod (`resources\<pseudo>`, icônes dans `tools\`). Configurations VS Code « Main - TP » et « Main - RT_test ». Vérifié sans interface sur une copie des données : TP 18 énigmes / 325 indices, RT 5 / 15, icônes et DING trouvés. Doc : `docs/installation-prod.md`. Bugs trouvés : 2.10. |
+| 2026-12-02 | 5.1 | (aucun code) | Retour : A, B et C trop éloignées des habitudes des MJ. Ajout de la maquette D, fidèle à l'actuel (mêmes zones dans le même ordre, bandeau de salle à la place du logo, interactions séparées et toutes visibles), en 1920×1080. |
+| 2026-12-02 | (hors roadmap) | — | Suppression de la config Eclipse (`.classpath`, `.project`, `.settings/`), remplacée par `.vscode/settings.json` (sources, `bin`, `libs/**/*.jar`, Cp1252 pour le Java). `projectName` retiré des deux `launch.json`. |
+| 2026-12-02 | (hors roadmap) | — | `build-jar.bat <version>` remplace l'export Eclipse : `javac --release 17`, dépendances extraites dans le JAR. Testé : classes en version 61 (Java 17), services mp3spi présents. Application non lancée (URL de prod). Doc dans CLAUDE.md. |
+| 2026-12-02 | 5.1 | (aucun code) | Maquette E : bandeau immersif de C (affiche floutée, nom, chrono, Start/Pause/Stop, session) et zones énigmes, indices et interactions de D inchangées. |
+| 2026-12-02 | 5.1 | (aucun code) | Maquette E validée par l'utilisatrice. |
