@@ -94,11 +94,15 @@ Piste envisagée pour tester (non implémentée) : rendre l'URL de base configur
 
 [roadmap.md](roadmap.md) liste les améliorations à faire, par phase et par priorité. Il recense aussi les bugs connus ci-dessus.
 
-- **Toujours présenter un plan avant de coder**, et attendre que l'utilisatrice le valide explicitement. C'est valable pour chaque tâche de la roadmap comme pour toute autre modification du code. Le plan indique les fichiers touchés, les changements et la vérification prévue. Une fois la tâche finie, ne pas enchaîner sur la suivante sans un nouveau plan validé.
-- **Mémoire de Claude** : elle est propre au poste. Quand Claude ajoute ou modifie une mémoire, il demande à l'utilisatrice s'il faut aussi l'écrire dans CLAUDE.md ou dans un autre `.md` versionné, pour la retrouver sur les autres postes de développement.
-- **Avant chaque modification demandée**, relire `roadmap.md`. S'il reste des tâches plus prioritaires non cochées (une phase antérieure, ou une tâche 🔴 plus haut dans la même phase), le signaler à l'utilisatrice avant de commencer, puis la laisser décider.
+- **Toujours présenter un plan avant de coder**, et attendre qu'il soit validé explicitement. C'est valable pour chaque tâche de la roadmap comme pour toute autre modification du code. Le plan indique les fichiers touchés, les changements et la vérification prévue. Une fois la tâche finie, ne pas enchaîner sur la suivante sans un nouveau plan validé.
+- **Mémoire de Claude** : elle est propre au poste. Quand Claude ajoute ou modifie une mémoire, il demande s'il faut aussi l'écrire dans CLAUDE.md ou dans un autre `.md` versionné, pour la retrouver sur les autres postes de développement.
+- **Avant chaque modification demandée**, relire `roadmap.md`. S'il reste des tâches plus prioritaires non cochées (une phase antérieure, ou une tâche 🔴 plus haut dans la même phase), le signaler avant de commencer, et laisser décider.
 - **Après chaque implémentation**, cocher la tâche (`[x]`) et ajouter une ligne au tableau « Journal » (date, tâche, commit, note).
 - Les tâches marquées 🌐 touchent aux webservices : la règle absolue de la section précédente s'applique (proposer et faire valider avant de modifier, tester seulement contre le faux serveur de la phase 0).
+
+## Rédaction
+
+Écrire de façon neutre, sans supposer le genre de la personne : ni dans les réponses, ni dans la documentation, ni dans la roadmap ou le Journal. Un prénom n'indique pas le genre. Préférer des tournures qui ne désignent pas la personne (« faire valider », « demander avant de… »).
 
 ## Git
 
