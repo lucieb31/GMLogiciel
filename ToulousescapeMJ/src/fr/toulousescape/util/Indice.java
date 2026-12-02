@@ -68,7 +68,7 @@ public class Indice {
 	}
 
 	public ImageIcon getImage() {
-		return new ImageIcon("resources\\" + IndiceManager.indiceURL() + image);
+		return new ImageIcon(ResourcePaths.ROOT + IndiceManager.indiceURL() + image);
 	}
 
 	public String getTexte() {

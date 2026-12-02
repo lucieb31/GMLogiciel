@@ -66,7 +66,7 @@ public class Player {
 			mixer.open();
 			
 			MpegAudioFileReader mp = new MpegAudioFileReader();
-			AudioInputStream audioFileFormat = mp.getAudioInputStream(new File("resources\\" + url));
+			AudioInputStream audioFileFormat = mp.getAudioInputStream(new File(ResourcePaths.ROOT + url));
 			AudioFormat format = audioFileFormat.getFormat();
 			AudioInputStream audioInputStream = AudioSystem
 					.getAudioInputStream(

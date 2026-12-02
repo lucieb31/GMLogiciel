@@ -17,7 +17,7 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
 ⚠️ **Avant 0.4 et 0.5, ne lancer l'application qu'en « Session hors ligne »** (exception de CLAUDE.md), sans jamais cliquer sur le bouton de recherche de session. Sinon, elle interroge le vrai site toutes les 2 s, clique seule sur Start si `running=1` et ouvre seule le dialogue de paiement.
 
-- [ ] **0.1** 🔴 Rendre configurable le dossier racine des données, pour pouvoir lancer le logiciel sur plusieurs salles de test (TP, RT…) avec la même organisation qu'en prod. Plan détaillé : `C:\Users\lucie\.claude\plans\je-souhaite-pouvoir-faire-shiny-swan-of-971b0168-5d2a-4c76-93c8-4a799689a39f.md` (local, hors git).
+- [x] **0.1** 🔴 (2026-12-02) Rendre configurable le dossier racine des données, pour pouvoir lancer le logiciel sur plusieurs salles de test (TP, RT…) avec la même organisation qu'en prod. Plan détaillé : `C:\Users\lucie\.claude\plans\je-souhaite-pouvoir-faire-shiny-swan-of-971b0168-5d2a-4c76-93c8-4a799689a39f.md` (local, hors git).
 
   Organisation d'une racine :
   ```
@@ -163,6 +163,11 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
   - écrire dans un fichier temporaire puis le renommer, au lieu de supprimer puis recréer.
 
   Même vérification pour `updateEnigmes` et `enigmes.nb`. Fichier : [IndiceManager.java:296](src/fr/toulousescape/util/IndiceManager.java#L296)
+- [ ] **2.10** 🟠 Chemins faux à l'ajout et à la suppression d'indices depuis l'admin (`IndicesDialog`), trouvés pendant 0.1 :
+  - `IndiceManager.writeIndiceInFile` écrit dans `ROOT + pseudo + pseudo\indices.properties` (pseudo en double, sans séparateur), donc dans un fichier parasite `resources\TPTP\indices.properties` au lieu de `resources\TP\indices.properties`. Les indices ajoutés sont perdus au prochain lancement, alors que `indices.nb` a été augmenté dans `<pseudo>.properties` ;
+  - `IndiceManager.removeIndice` supprime et réécrit `ROOT\indices.properties` (hors du dossier de la salle) et n'y met que les indices de l'énigme affichée. Le vrai fichier de la salle n'est pas modifié.
+
+  À traiter avec 2.2 (même fichier, même logique d'écriture). Vérification sur une copie des données TP : ajouter puis supprimer un indice depuis l'admin, relancer, et vérifier `TP/indices.properties`. Fichier : [IndiceManager.java:208](src/fr/toulousescape/util/IndiceManager.java#L208)
 - [ ] **2.3** 🟠 Valider les saisies numériques pour éviter les plantages :
   - durée du chrono, pénalité ;
   - montants du paiement (vides ou avec une virgule) ;
@@ -277,7 +282,7 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
 
 Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'un coup d'œil** (couleur, nom, logo), pour éviter de se tromper de poste ou de salle. Le choix de la bibliothèque graphique se fera sur maquette.
 
-- [ ] **5.1** 🟠 Maquettes. Proposer 2 ou 3 maquettes interactives (pages HTML) de la fenêtre MJ, avec la même fenêtre déclinée pour 2 salles (par exemple TP et RT) :
+- [x] **5.1** 🟠 Maquettes (2026-12-01, canevas privé : https://claude.ai/artifact/7cNDB5NdZPNSJW2eVScvaw). Proposer 2 ou 3 maquettes interactives (pages HTML) de la fenêtre MJ, avec la même fenêtre déclinée pour 2 salles (par exemple TP et RT) :
   - un bandeau d'en-tête aux couleurs de la salle (nom, logo, couleur d'accent), et le nom de la salle dans la barre de titre ;
   - une réorganisation des zones (chrono, énigmes, indices, interactions, musique), qui tient compte de 2.7 (plus de boutons coupés) ;
   - un rendu clair et un rendu sombre ;
@@ -315,4 +320,5 @@ Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'u
 
 | Date | Tâche | Commit | Note |
 |---|---|---|---|
-| | | | |
+| 2026-12-01 | 5.1 | (aucun code) | 3 directions (A bandeau, B poste de pilotage, C immersif) × TP / RT, clair et sombre, signalement du serveur de test, écran joueurs. Choix à faire en 5.2. |
+| 2026-12-02 | 0.1 | (à commiter) | `util/ResourcePaths` (`-Dtoulousescape.resources`, `resources` par défaut). Les chemins reviennent à l'organisation de prod (`resources\<pseudo>`, icônes dans `tools\`). Configurations VS Code « Main - TP » et « Main - RT_test ». Vérifié sans interface sur une copie des données : TP 18 énigmes / 325 indices, RT 5 / 15, icônes et DING trouvés. Doc : `docs/installation-prod.md`. Bugs trouvés : 2.10. |

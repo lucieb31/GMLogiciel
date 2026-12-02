@@ -1,5 +1,6 @@
 package fr.toulousescape.ui;
 
+import fr.toulousescape.util.ResourcePaths;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -99,7 +100,7 @@ public class LoadProperties extends JDialog {
 
 	private void loadAllPropertiesFiles(String fileName) throws Exception {
 		// load atelier file
-		File file = new File("resources\\" + fileName + ".properties");
+		File file = new File(ResourcePaths.ROOT + fileName + ".properties");
 		allFiles.put(Atelier, file);
 
 //		// load dame rouge file

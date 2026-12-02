@@ -17,7 +17,7 @@ Il n'y a ni Maven ni Gradle : c'est un projet Eclipse, ouvert dans VS Code grâc
 javac -encoding Cp1252 -cp "libs/*" -d bin $(find src -name "*.java")
 
 # Lancer : le répertoire de travail DOIT être GMLogiciel/ (le parent), comme pour les JAR de prod,
-# car les chemins relatifs pointent vers GMLogiciel/resources/ (voir plus bas)
+# car les chemins relatifs pointent vers GMLogiciel/resources/ (racine par défaut, voir plus bas)
 cd .. && java -cp "ToulousescapeMJ/bin;ToulousescapeMJ/libs/*" fr.toulousescape.Main
 ```
 
@@ -25,17 +25,20 @@ La livraison se fait sous forme de JAR exécutable (exemples : `../toulousescape
 
 ## Fichiers de données (hors git)
 
-Toutes les données sont lues et écrites via des **chemins relatifs codés en dur, avec des `\\` Windows**, sous `resources\tools\` :
-- `resources/tools/config.properties` : `first_start` et `salle.selected` (pseudo de la salle active), lus par `LoadConfig`.
-- `resources/tools/<pseudo>.properties` : la configuration de la salle (clés définies dans `util/SallesProperties` : écrans, musiques, couleurs, sortie audio, nombre d'indices et d'énigmes).
-- `resources/tools/<pseudo>/enigmes.properties` et `indices.properties` : énigmes et indices (clés indexées `<i>.desc`, `<i>.link`, …), plus les images et les MP3 des indices et des musiques.
-- `resources/tools/*.png`, `DING.mp3`, `alarm.mp3` : les icônes de l'interface (`util/Images`) et les sons système.
+Toutes les données sont sous une **racine** donnée par `util/ResourcePaths`. `ResourcePaths.ROOT` vaut la propriété système `-Dtoulousescape.resources=<dossier>`, ou `resources` par défaut, résolu depuis le répertoire de lancement. En prod, il n'y a pas de propriété : la racine est donc `resources/` à côté du JAR. Sous la racine, les chemins sont construits avec des `\\` Windows.
 
-`Player.play(x)` lit `resources\tools\` + `x`. Les musiques de salle sont donc passées sous la forme `<pseudo>\fichier.mp3`, et les sons système sous la forme `DING.mp3`.
+- `<racine>/config.properties` : `first_start` et `salle.selected` (pseudo de la salle active), lus par `LoadConfig`.
+- `<racine>/<pseudo>.properties` : la configuration de la salle (clés définies dans `util/SallesProperties` : écrans, musiques, couleurs, sortie audio, nombre d'indices et d'énigmes).
+- `<racine>/<pseudo>/enigmes.properties` et `indices.properties` : énigmes et indices (clés indexées `<i>.desc`, `<i>.link`, …), plus les images et les MP3 des indices et des musiques.
+- `<racine>/tools/*.png`, `DING.mp3`, `alarm.mp3` : les icônes de l'interface (`util/Images`, via `ResourcePaths.TOOLS`) et les sons système.
 
-Le dossier `resources/` est résolu depuis le répertoire de lancement. Ce sont des données propres à chaque poste ou salle, à ne pas versionner. Au premier lancement, il faut un `config.properties` contenant `first_start=true`, ce qui ouvre `ManageSalleDialog` pour créer la salle.
+`Player.play(x)` lit `ResourcePaths.ROOT + x`. Les musiques de salle sont donc passées sous la forme `<pseudo>\fichier.mp3`, et les sons système sous la forme `tools\DING.mp3`.
 
-Les logs sont écrits dans `resources/LogicielGM_<date>.log` (`java.util.logging`, configuré dans `Main`).
+Ce sont des données propres à chaque poste ou salle, à ne pas versionner. Au premier lancement, il faut un `config.properties` contenant `first_start=true`, ce qui ouvre `ManageSalleDialog` pour créer la salle. La doc d'installation des postes de prod est [docs/installation-prod.md](docs/installation-prod.md).
+
+**Salles de test** : tout dossier sous `GMLogiciel/resources/` qui a la même organisation est une racine de test, par exemple `resources/RT_test/` pour la salle RT. Les configurations VS Code « Main - TP » (racine par défaut, `resources/`) et « Main - RT_test » (`-Dtoulousescape.resources=resources/RT_test`) les lancent depuis `GMLogiciel/`. Pour ajouter une salle de test, créer `resources/<NomTest>/`, puis dupliquer une configuration dans les deux `launch.json` (`ToulousescapeMJ/.vscode/` et `GMLogiciel/.vscode/`).
+
+Les logs sont écrits dans `<racine>/LogicielGM_<date>.log` (`java.util.logging`, configuré dans `Main`).
 
 ## Architecture
 

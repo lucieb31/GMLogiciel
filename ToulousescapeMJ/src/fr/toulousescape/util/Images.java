@@ -2,7 +2,7 @@ package fr.toulousescape.util;
 
 public class Images {
 
-	private static final String URL_RESOURCES = "resources\\tools\\";
+	private static final String URL_RESOURCES = ResourcePaths.TOOLS;
 	
 	//Indice images
 	public static final String CLOSE_IMG = URL_RESOURCES + "close.png";

@@ -1,0 +1,35 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    // Toutes les configurations sont lancées depuis GMLogiciel/, comme les JAR de prod.
+    // Ne tester qu'en « Session hors ligne » (voir CLAUDE.md) tant que l'URL du site n'est pas configurable.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Toulousescape",
+            "request": "launch",
+            "mainClass": "${file}"
+        },
+        {
+            // Racine par défaut : GMLogiciel/resources/ (salle TP), comme en prod
+            "type": "java",
+            "name": "Main - TP",
+            "request": "launch",
+            "mainClass": "fr.toulousescape.Main",
+            "projectName": "ToulousescapeMJ",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            // Racine de test : GMLogiciel/resources/RT_test/ (salle RT)
+            "type": "java",
+            "name": "Main - RT_test",
+            "request": "launch",
+            "mainClass": "fr.toulousescape.Main",
+            "projectName": "ToulousescapeMJ",
+            "cwd": "${workspaceFolder}",
+            "vmArgs": "-Dtoulousescape.resources=resources/RT_test"
+        }
+    ]
+}

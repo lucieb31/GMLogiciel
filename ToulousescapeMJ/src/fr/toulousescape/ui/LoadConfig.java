@@ -1,5 +1,6 @@
 package fr.toulousescape.ui;
 
+import fr.toulousescape.util.ResourcePaths;
 import fr.toulousescape.util.SallesProperties;
 import java.io.File;
 import java.io.FileReader;
@@ -23,7 +24,7 @@ public class LoadConfig {
 	public LoadConfig()
 	{
 		try {
-			configFile = new File("resources/config.properties");
+			configFile = new File(ResourcePaths.ROOT + "config.properties");
 			FileReader reader = new FileReader(configFile);
 			props = new Properties();
 			props.load(reader);

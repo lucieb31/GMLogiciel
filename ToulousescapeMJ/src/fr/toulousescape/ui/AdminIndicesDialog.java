@@ -1,5 +1,6 @@
 package fr.toulousescape.ui;
 
+import fr.toulousescape.util.ResourcePaths;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -412,7 +413,7 @@ public class AdminIndicesDialog extends JDialog {
 
 	    if (returnVal == JFileChooser.APPROVE_OPTION) {
 	        File file = fc.getSelectedFile();
-	        String destinationPath = "resources\\" + IndiceManager.indiceURL() + file.getName();
+	        String destinationPath = ResourcePaths.ROOT + IndiceManager.indiceURL() + file.getName();
 	        
 	        try {
 				Files.copy(file.toPath(), new File(destinationPath).toPath(), StandardCopyOption.REPLACE_EXISTING);

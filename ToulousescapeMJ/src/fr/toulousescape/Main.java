@@ -1,5 +1,6 @@
 package fr.toulousescape;
 
+import fr.toulousescape.util.ResourcePaths;
 import fr.toulousescape.ui.AudioOutputUI;
 import fr.toulousescape.ui.EnigmesPanel;
 import fr.toulousescape.ui.IndicesPanel;
@@ -39,7 +40,7 @@ public class Main {
 			// This block configure the logger with handler and formatter  
 			DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy_MM_dd_HH_mm_ss");  
 			LocalDateTime now = LocalDateTime.now();  
-			fh = new FileHandler("resources/LogicielGM_"+dtf.format(now)+".log");  
+			fh = new FileHandler(ResourcePaths.ROOT + "LogicielGM_"+dtf.format(now)+".log");  
 			logger.addHandler(fh);
 			SimpleFormatter formatter = new SimpleFormatter();  
 			fh.setFormatter(formatter);  
