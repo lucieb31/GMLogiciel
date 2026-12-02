@@ -94,6 +94,7 @@ Piste envisagée pour tester (non implémentée) : rendre l'URL de base configur
 
 [roadmap.md](roadmap.md) liste les améliorations à faire, par phase et par priorité. Il recense aussi les bugs connus ci-dessus.
 
+- **Toujours présenter un plan avant de coder**, et attendre que l'utilisatrice le valide explicitement. C'est valable pour chaque tâche de la roadmap comme pour toute autre modification du code. Le plan indique les fichiers touchés, les changements et la vérification prévue. Une fois la tâche finie, ne pas enchaîner sur la suivante sans un nouveau plan validé.
 - **Avant chaque modification demandée**, relire `roadmap.md`. S'il reste des tâches plus prioritaires non cochées (une phase antérieure, ou une tâche 🔴 plus haut dans la même phase), le signaler à l'utilisatrice avant de commencer, puis la laisser décider.
 - **Après chaque implémentation**, cocher la tâche (`[x]`) et ajouter une ligne au tableau « Journal » (date, tâche, commit, note).
 - Les tâches marquées 🌐 touchent aux webservices : la règle absolue de la section précédente s'applique (proposer et faire valider avant de modifier, tester seulement contre le faux serveur de la phase 0).
@@ -101,3 +102,5 @@ Piste envisagée pour tester (non implémentée) : rendre l'URL de base configur
 ## Git
 
 La branche principale est `master`. Les messages de commit sont courts et préfixés si besoin (`[FIX] ...`), en français ou en anglais.
+
+**N'ajouter au commit que les fichiers modifiés pour la tâche, en les nommant un par un** (`git add chemin/fichier1 chemin/fichier2`). Jamais `git add` sur un dossier, ni `git add .`, `-A` ou `*`. Le dépôt contient beaucoup de fichiers non suivis qui ne doivent pas partir : logs, zips, fichiers de travail. Avant `git commit`, relire la liste avec `git diff --cached --name-only`.
