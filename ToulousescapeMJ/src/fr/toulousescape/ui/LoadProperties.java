@@ -1,12 +1,11 @@
 package fr.toulousescape.ui;
 
+import fr.toulousescape.util.PropertiesFiles;
 import fr.toulousescape.util.ResourcePaths;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -41,8 +40,7 @@ public class LoadProperties extends JDialog {
 			//Recherche d'uns salle déjà chargé une première fois
 			for (File file : allFiles.values())
 			{
-				Properties props = new Properties();
-				props.load(new FileReader(file));
+				Properties props = PropertiesFiles.load(file);
 				boolean firstStart = Boolean.parseBoolean(props.getProperty(SallesProperties.FIRST_START));
 				
 				if (!firstStart)
@@ -76,11 +74,10 @@ public class LoadProperties extends JDialog {
 			public void actionPerformed(ActionEvent e) {
 				try {
 					String salleName = (String) sallesName.getSelectedItem();
-					Properties p = new Properties();
 					File file = allFiles.get(salleName);
-					p.load(new FileReader(file));
+					Properties p = PropertiesFiles.load(file);
 					p.setProperty(SallesProperties.FIRST_START, String.valueOf(false));
-					p.store(new FileWriter(file), null);
+					PropertiesFiles.store(p, file, null);
 
 					salle = new Salle(salleName, p, file);
 					dispose();

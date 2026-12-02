@@ -28,8 +28,6 @@ public class Main {
 
 		//TODO créer une session à chaque démarrage du chrono
 		Session session = new Session();
-		
-		LoadConfig config = new LoadConfig();
 
 		Logger logger = Logger.getLogger("MyLog");
 
@@ -49,10 +47,12 @@ public class Main {
 			logger.info("My first log");  
 
 		} catch (Exception e) {  
-			e.printStackTrace();  
+			e.printStackTrace();
 		}
 
-		
+		// Apres la configuration du logger, pour journaliser une eventuelle conversion en UTF-8
+		LoadConfig config = new LoadConfig();
+
 		Salle salle;
 		if (config.isFirstStart() && config.getSelectedSalle() == null)
 		{

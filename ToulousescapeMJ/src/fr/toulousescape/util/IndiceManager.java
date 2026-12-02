@@ -1,8 +1,6 @@
 package fr.toulousescape.util;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -102,16 +100,14 @@ public class IndiceManager {
 			enigmesProps = new Properties();
 			indicesForEnigma = new ArrayList<Indice>();
 			if (enigmeFile.exists()) {
-				FileReader fileReaderEnigme = new FileReader(enigmeFile);
-				enigmesProps.load(fileReaderEnigme);
+				PropertiesFiles.load(enigmesProps, enigmeFile);
 				
 				for(int i = 0; i <= enigmeNb; i++)
 				{
 					File indiceFile = new File(ResourcePaths.ROOT + currentSalle.getPseudo() + "\\indices.properties");
 					indicesProps = new Properties();
 					
-					FileReader fileReaderIndice = new FileReader(indiceFile);
-					indicesProps.load(fileReaderIndice);
+					PropertiesFiles.load(indicesProps, indiceFile);
 					Enigme currentEnigma =null;
 					String name = enigmesProps.getProperty(i + DESC_PROP);
 					String idx = enigmesProps.getProperty(i + INDEX_PROP);
@@ -124,8 +120,7 @@ public class IndiceManager {
 					indicesForEnigma = new ArrayList<Indice>();
 					if (indiceFile.exists())
 					{
-						FileReader fileReader = new FileReader(indiceFile);
-						indicesProps.load(fileReader);
+						PropertiesFiles.load(indicesProps, indiceFile);
 						
 						for(int j = 1; j <= indiceNb; j++)
 						{
@@ -165,7 +160,6 @@ public class IndiceManager {
 								}
 							}
 						}
-						fileReader.close();
 						if (currentEnigma != null) {
 							currentEnigma.setIndices(indicesForEnigma);
 						} else {
@@ -178,25 +172,18 @@ public class IndiceManager {
 					{
 						indiceFile.createNewFile();
 						currentSalle.getProperties().setProperty(SallesProperties.INDICES_NB, ""+0);
-						FileWriter fileWriter = new FileWriter(currentSalle.getPropertyFile());
-						currentSalle.getProperties().store(fileWriter, null);
-						fileWriter.close();
+						PropertiesFiles.store(currentSalle.getProperties(), currentSalle.getPropertyFile(), null);
 					}
-					
-					fileReaderIndice.close();
-					
+
 					if (currentEnigma != null) {
 						enigmes.add(currentEnigma);
 					}
 				}
-				fileReaderEnigme.close();
-				
+
 			} else {
 				enigmeFile.createNewFile();
 				currentSalle.getProperties().setProperty(SallesProperties.ENIGMES_NB, ""+0);
-				FileWriter fileWriter = new FileWriter(currentSalle.getPropertyFile());
-				currentSalle.getProperties().store(fileWriter, null);
-				fileWriter.close();
+				PropertiesFiles.store(currentSalle.getProperties(), currentSalle.getPropertyFile(), null);
 			}
 			
 			System.out.println("size " + indicesForEnigma.size());
@@ -234,12 +221,10 @@ public class IndiceManager {
 				indicesProps.setProperty(indiceNb + SON_PROP, indicesSonToWrite.get(desc));
 			}
 			
-			indicesProps.store(new FileWriter(new File(ResourcePaths.ROOT + currentSalle.getPseudo() + fileName)), null);
-			
+			PropertiesFiles.store(indicesProps, new File(ResourcePaths.ROOT + currentSalle.getPseudo() + fileName), null);
+
 			salleProps.setProperty(SallesProperties.INDICES_NB, "" + indiceNb);
-			FileWriter fileWriter = new FileWriter(currentSalle.getPropertyFile());
-			salleProps.store(fileWriter, null);
-			fileWriter.close();
+			PropertiesFiles.store(salleProps, currentSalle.getPropertyFile(), null);
 		} catch (IOException e) {
 			e.printStackTrace();
 		}	
@@ -276,17 +261,13 @@ public class IndiceManager {
 						indicesProps.setProperty(cpt + IMG_PROP, indice.getImageName());
 					cpt++;
 				}
-				FileWriter fileWriter = new FileWriter(new File(ResourcePaths.ROOT + fileName));
-				indicesProps.store(fileWriter, "Removing " + indiceToRemove.size() + " indices.");
-				fileWriter.close();
-				
+				PropertiesFiles.store(indicesProps, new File(ResourcePaths.ROOT + fileName), "Removing " + indiceToRemove.size() + " indices.");
+
 				indiceNb = cpt;
 			}
-			
+
 			salleProps.setProperty(SallesProperties.INDICES_NB, "" + indiceNb);
-			FileWriter fileWriter = new FileWriter(currentSalle.getPropertyFile());
-			salleProps.store(fileWriter, null);
-			fileWriter.close();
+			PropertiesFiles.store(salleProps, currentSalle.getPropertyFile(), null);
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -334,9 +315,7 @@ public class IndiceManager {
 					cpt++;
 				}
 				
-				FileWriter fileWriter = new FileWriter(new File(ResourcePaths.ROOT + currentSalle.getPseudo() + "\\indices.properties"));
-				indicesProps.store(fileWriter, null);
-				fileWriter.close();
+				PropertiesFiles.store(indicesProps, new File(ResourcePaths.ROOT + currentSalle.getPseudo() + "\\indices.properties"), null);
 			}
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
@@ -360,9 +339,7 @@ public class IndiceManager {
 					enigmesProps.setProperty(enigme.getId() + INDEX_PROP, enigme.getIndex()+"");
 				}
 				
-				FileWriter fileWriter = new FileWriter(filename);
-				enigmesProps.store(fileWriter, null);
-				fileWriter.close();
+				PropertiesFiles.store(enigmesProps, file, null);
 				reloadIndices();
 			}
 		} catch (IOException e) {

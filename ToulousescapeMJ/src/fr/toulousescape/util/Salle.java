@@ -1,7 +1,6 @@
 package fr.toulousescape.util;
 
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -152,9 +151,7 @@ public class Salle {
 				props.setProperty(SallesProperties.MUSIC_BEGIN+"."+i, beginMusic.get(i));	
 			}
 			props.setProperty(SallesProperties.MUSIC_ELEMENTS, elementsMusic);
-			FileWriter writer = new FileWriter(propertyFile);
-			props.store(writer, "Create salle");
-			writer.close();
+			PropertiesFiles.store(props, propertyFile, "Create salle");
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
