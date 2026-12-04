@@ -28,8 +28,7 @@ public final class PropertiesFiles {
 
 	private static final String BACKUP_SUFFIX = ".cp1252.bak";
 
-	// Logger du fichier de log actuel ; a revoir avec la tache 0.3 (logger commun).
-	private static final Logger LOGGER = Logger.getLogger("MyLog");
+	private static final Logger LOGGER = Logger.getLogger(PropertiesFiles.class.getName());
 
 	private PropertiesFiles() {
 	}

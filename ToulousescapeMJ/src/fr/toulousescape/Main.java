@@ -1,6 +1,5 @@
 package fr.toulousescape;
 
-import fr.toulousescape.util.ResourcePaths;
 import fr.toulousescape.ui.AudioOutputUI;
 import fr.toulousescape.ui.EnigmesPanel;
 import fr.toulousescape.ui.IndicesPanel;
@@ -12,45 +11,25 @@ import fr.toulousescape.ui.RoomPanel;
 import fr.toulousescape.ui.RoomView;
 import fr.toulousescape.util.Chrono;
 import fr.toulousescape.util.IndiceManager;
+import fr.toulousescape.util.LogSetup;
 import fr.toulousescape.util.Salle;
 import fr.toulousescape.util.SallesProperties;
 import fr.toulousescape.util.Session;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Properties;
-import java.util.logging.FileHandler;
 import java.util.logging.Logger;
-import java.util.logging.SimpleFormatter;
 
 public class Main {
 
+	private static final Logger LOG = Logger.getLogger(Main.class.getName());
+
 	public static void main(String[] args) {
+
+		// En tout premier : les logs (dossier logs/, exceptions non attrapées)
+		LogSetup.init();
 
 		//TODO créer une session à chaque démarrage du chrono
 		Session session = new Session();
 
-		Logger logger = Logger.getLogger("MyLog");
-
-		FileHandler fh;  
-
-		try {  
-
-			// This block configure the logger with handler and formatter  
-			DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy_MM_dd_HH_mm_ss");  
-			LocalDateTime now = LocalDateTime.now();  
-			fh = new FileHandler(ResourcePaths.ROOT + "LogicielGM_"+dtf.format(now)+".log");  
-			logger.addHandler(fh);
-			SimpleFormatter formatter = new SimpleFormatter();  
-			fh.setFormatter(formatter);  
-
-			// the following statement is used to log any messages  
-			logger.info("My first log");  
-
-		} catch (Exception e) {  
-			e.printStackTrace();
-		}
-
-		// Apres la configuration du logger, pour journaliser une eventuelle conversion en UTF-8
 		LoadConfig config = new LoadConfig();
 
 		Salle salle;
@@ -70,7 +49,7 @@ public class Main {
 		}
 		
 		Properties p = salle.getProperties();
-		System.out.println(salle.getName() + " " + p.getProperty(SallesProperties.FIRST_START));
+		LOG.info("Salle chargée : " + salle.getPseudo() + " (" + salle.getName() + ")");
 		Chrono chrono = new Chrono(Integer.parseInt(p.getProperty(SallesProperties.EXTRA_TIME,"0")));
 		String outputMusic = p.getProperty(SallesProperties.MUSIC_OUTPUT);
 		if (outputMusic == null) {
@@ -92,7 +71,7 @@ public class Main {
 		chrono.addTimerListener(indicePanel);
 		enigmePanel.addListeners(indicePanel);
 
-		new MainView(chrono, panel1, panel2, enigmePanel, indicePanel, session, salle, logger);
+		new MainView(chrono, panel1, panel2, enigmePanel, indicePanel, session, salle);
 		
 		//TODO: Gérer plus de 2 ecrans
 		int nbRoomView = Integer.parseInt(p.getProperty(SallesProperties.NB_ECRAN));

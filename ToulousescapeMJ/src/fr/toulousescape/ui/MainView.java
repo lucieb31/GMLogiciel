@@ -46,13 +46,12 @@ public class MainView extends JFrame {
 	
 	public IndicesPanel iPanel;
 
-	public Logger mainLogger;
-	
-	public MainView(Chrono c, RoomPanel p1, RoomPanel p2, EnigmesPanel ePanel, IndicesPanel iPanel, Session s, Salle sa, Logger logger) {
+	private static final Logger LOG = Logger.getLogger(MainView.class.getName());
+
+	public MainView(Chrono c, RoomPanel p1, RoomPanel p2, EnigmesPanel ePanel, IndicesPanel iPanel, Session s, Salle sa) {
 		super();
 		setName("ToulousescapeMJ");
 		this.iPanel = iPanel ;
-		mainLogger = logger;
 		setVisible(true);
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 		setPreferredSize(new Dimension(800, 800));
@@ -64,7 +63,7 @@ public class MainView extends JFrame {
 		init(p1, p2, iPanel, ePanel);
 		pack();
 		setLocationRelativeTo(null);
-		mainLogger.info("Start main view");
+		LOG.info("Fenêtre MJ ouverte");
 	}
 
 	private void init(RoomPanel p1, RoomPanel p2, IndicesPanel iPanel, EnigmesPanel ePanel) {
@@ -129,7 +128,7 @@ public class MainView extends JFrame {
 	}
 
 	private JPanel getChronoPanel() {
-		chronoPanel = new ChronoPanel(chrono, session, salle,this, mainLogger);
+		chronoPanel = new ChronoPanel(chrono, session, salle,this);
 		chronoPanel.setPreferredSize(new Dimension(200, 50));
 		return chronoPanel;
 	}

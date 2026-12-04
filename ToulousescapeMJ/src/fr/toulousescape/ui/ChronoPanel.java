@@ -107,13 +107,10 @@ public class ChronoPanel extends JPanel implements TimerListener {
 	Thread preambuleMusicThread = null;
 	Thread currentMusicThread = null;
 
-	Logger chronoPanelLogger;
-	
-	static private String CHRONO_PANEL_SUFFIX_LOG = "[ChronoPanel]";
+	private static final Logger LOG = Logger.getLogger(ChronoPanel.class.getName());
 
-	public ChronoPanel(Chrono c, Session s, Salle salle, MainView parent, Logger mainLogger) {
+	public ChronoPanel(Chrono c, Session s, Salle salle, MainView parent) {
 		this.parent = parent;
-		chronoPanelLogger = mainLogger;
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		setBorder(BorderFactory.createEtchedBorder(EtchedBorder.RAISED));
 		chrono = c;
@@ -167,7 +164,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 		
 		JLabel currentMusicLabel = new JLabel("");
 		JLabel nextMusicLabel = new JLabel("");
-		chronoPanelLogger.info(String.format("%s PREAMBULE : %s", CHRONO_PANEL_SUFFIX_LOG, hasPreambuleMusic));
+		LOG.info("Musique de préambule : " + hasPreambuleMusic);
 		System.out.println("PREAMBULE : "+hasPreambuleMusic);
 		if (hasPreambuleMusic) {
 			soundButton.setEnabled(false);
@@ -183,7 +180,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 						@Override
 						public void run() {
 							//threadsList.add(preambuleMusicThread);
-							chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + "Preambule have been started");
+							LOG.info("Preambule have been started");
 							System.out.println("PLAY!!! " + musicToPlay);
 							player.play(salle.getPseudo() + "\\" + musicToPlay);
 							
@@ -244,7 +241,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 						public void run() {
 							threadsList.add(currentMusicThread);
 							System.out.println("PLAY!!! ambiance musique " + musicToPlay);
-							chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + "Start ambiance music " + musicToPlay);
+							LOG.info("Start ambiance music " + musicToPlay);
 							player.play(salle.getPseudo() + "\\" + musicToPlay);
 						}
 					});
@@ -259,7 +256,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 						@Override
 						public void run() {
 							System.out.println("PLAY!!! " + musicToPlay);
-							chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + "Start begin music " + musicToPlay);
+							LOG.info("Start begin music " + musicToPlay);
 							player.play(salle.getPseudo() + "\\" + musicToPlay);
 						}
 					}).start();
@@ -637,7 +634,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 	public void getSessionFromWebsite() {
 
-	chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Get session from website");
+	LOG.info("Get session from website");
 	  try {
 		LoadConfig config = new LoadConfig();
 		String room = config.getSelectedSalle();
@@ -687,17 +684,17 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			String amount = jsonAll.getString("amount");
 			String payment_type = jsonAll.getString("payment_type");
 			
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Session " + session + " synchronisée, infos :");
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " " + firstname + " " + lastname);
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Phone " + phone);
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Players " + players);
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Running " + running);
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Price category " + price_category);
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Special " + special);
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Comment " + comment);
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " ANCV " + ancv);
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Amount " + amount);
-			chronoPanelLogger.info(CHRONO_PANEL_SUFFIX_LOG + " Payment type " + payment_type);
+			LOG.info("Session " + session + " synchronisée, infos :");
+			LOG.info(firstname + " " + lastname);
+			LOG.info("Phone " + phone);
+			LOG.info("Players " + players);
+			LOG.info("Running " + running);
+			LOG.info("Price category " + price_category);
+			LOG.info("Special " + special);
+			LOG.info("Comment " + comment);
+			LOG.info("ANCV " + ancv);
+			LOG.info("Amount " + amount);
+			LOG.info("Payment type " + payment_type);
 			
 			sessionMap.put("firstname", firstname);
 			sessionMap.put("lastname", lastname);
@@ -714,7 +711,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			this.players = Integer.parseInt(players);
 			
 			boolean unpaid = (!"0".equals(amount) && ("null".equals(payment_type) || "".equals(payment_type)));
-			chronoPanelLogger.info("Unpaid ? " + unpaid);
+			LOG.info("Unpaid ? " + unpaid);
 			
 			if (unpaid) {
 				sessionMap.put("unpaid", "1");				
@@ -809,7 +806,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 		this.firstLaunch = false;
 	}
 	public void showPaymentDialog(ChronoPanel chronoPanel) {
-		PaymentDialog dialog = new PaymentDialog(getParent(), sessionMap, chronoPanel, chronoPanelLogger);
+		PaymentDialog dialog = new PaymentDialog(getParent(), sessionMap, chronoPanel);
 		dialog.openDialog();
 	}
 	public void showIncidentDialog(ChronoPanel chronoPanel) {
@@ -818,7 +815,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 	}
 
 	private void interruptPreambuleMusic() {
-		chronoPanelLogger.info("Stop preambule");
+		LOG.info("Stop preambule");
 		System.out.println("Interruption de "+preambuleMusicThread);
 		player.stop();
 		preambuleMusicThread.interrupt();

@@ -51,14 +51,11 @@ public class PaymentDialog extends JDialog {
 	private boolean alreadyTried = false;
 	private ChronoPanel chronoPanel;
 	
-	public Logger logger;
+	private static final Logger LOG = Logger.getLogger(PaymentDialog.class.getName());
 	
-	static private String PAYMENT_DIALOG_SUFFIX_LOG = "[PaymentDialog]";
-	
-	public PaymentDialog(Component parent, Map<String, String> sessionMap, ChronoPanel chronoPanel, Logger logger) {
+	public PaymentDialog(Component parent, Map<String, String> sessionMap, ChronoPanel chronoPanel) {
 		this.sessionMap = sessionMap;
 		this.chronoPanel = chronoPanel;
-		this.logger = logger;
 		
 //		setLocationRelativeTo(null);
 		setLocationRelativeTo(getRootPane());
@@ -68,7 +65,7 @@ public class PaymentDialog extends JDialog {
 	
 	public void openDialog()
 	{
-		logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " Open Payment Dialog");
+		LOG.info("Open Payment Dialog");
 		JPanel mainPanel = new JPanel();
 		mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
 		Border border = mainPanel.getBorder();
@@ -118,7 +115,7 @@ public class PaymentDialog extends JDialog {
 		lessPlayersPanel.setVisible(false);
 		
 		JLabel morePlayerLabel = new JLabel("Chaque joueur supplémentaire doit régler : 30");
-		logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " Price category " + sessionMap.get("price_category"));
+		LOG.info("Price category " + sessionMap.get("price_category"));
 //		new Integer(sessionMap.get("price_category"));
 		morePlayerLabel.setForeground(Color.RED);
 		morePlayersPanel.add(morePlayerLabel);
@@ -126,15 +123,15 @@ public class PaymentDialog extends JDialog {
 		morePlayersPanel.setVisible(false);
 		
 		if(! "0".equals(sessionMap.get("ancv"))) {
-			logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " Y a "+ sessionMap.get("ancv") + " ANCV à récupérer");
+			LOG.info("Y a "+ sessionMap.get("ancv") + " ANCV à récupérer");
 			JLabel ancvLabel = new JLabel(sessionMap.get("ancv")+" € en chèques vacances à récupérer");
 			ancvLabel.setForeground(Color.RED);
 			ancvAmount = new Integer(sessionMap.get("ancv"));
 			mainPanel.add(ancvLabel);
 		}
-		logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " unpaid ? " + sessionMap.get("unpaid"));
+		LOG.info("unpaid ? " + sessionMap.get("unpaid"));
 		if("1".equals(sessionMap.get("unpaid"))) {
-			logger.info(PAYMENT_DIALOG_SUFFIX_LOG + " Il reste " + sessionMap.get("amount") + " à payer");
+			LOG.info("Il reste " + sessionMap.get("amount") + " à payer");
 			JLabel toPayLabel = new JLabel(sessionMap.get("amount")+" € à régler sur place (et / ou facture à envoyer)");
 			toPayLabel.setForeground(Color.RED);
 			unpaidAmount = Integer.valueOf(sessionMap.get("amount"));
