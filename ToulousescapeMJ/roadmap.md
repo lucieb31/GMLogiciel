@@ -109,7 +109,7 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
 - [ ] **1.1** 🌐🔴 Ne pas perdre les résultats quand l'envoi `wsend` échoue. Afficher une erreur et proposer « Réessayer » ; sauvegarder localement ce qui n'a pas été envoyé ; ne réinitialiser la session qu'en cas de succès. Fichier : [StopSessionDialog.java:224](src/fr/toulousescape/ui/StopSessionDialog.java#L224)
 - [ ] **1.2** 🌐🔴 Ne passer `paymentRegistered = true` (et le texte en noir) que si `wsupdate` a réussi ; afficher une erreur sinon. Fichier : [PaymentDialog.java:336](src/fr/toulousescape/ui/PaymentDialog.java#L336)
-- [ ] **1.3** 🔴 Remettre l'id de session à 0 dans `Session.resetSession()`. Sinon, une partie lancée en « Session hors ligne » après une partie synchronisée clôt **la session précédente** sur le site. Fichier : [Session.java:174](src/fr/toulousescape/util/Session.java#L174)
+- [ ] **1.3** 🔴 Remettre l'id de session à 0 dans `Session.resetSession()`. Sinon, une partie lancée en « Session hors ligne » après une partie synchronisée clôt **la session précédente** sur le site. Fichier : [Session.java:174](src/fr/toulousescape/util/Session.java#L174). Une fois corrigée, retirer la réserve sur 1.3 dans l'exception « Session hors ligne » de CLAUDE.md.
 - [ ] **1.4** 🌐🟠 Tester `"nosession"` avant de parser le JSON, et lire l'id via `jsonAll` au lieu d'un `substring`. Fichier : [ChronoPanel.java:666](src/fr/toulousescape/ui/ChronoPanel.java#L666)
 - [ ] **1.5** 🌐🟠 Ajouter des timeouts de connexion et de lecture à tous les appels HTTP. Une erreur HTTP ne doit plus arrêter le timer de polling en silence (attraper la `RuntimeException` dans le `TimerTask`).
 - [ ] **1.6** 🌐🟡 Corriger `sessionMap.get("id") != "0"` (utiliser `equals`). Fichier : [PaymentDialog.java:216](src/fr/toulousescape/ui/PaymentDialog.java#L216)
@@ -243,6 +243,8 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
 
 ## Phase 4 : refactoring
 
+Après chaque tâche de cette phase, mettre à jour la section « Architecture » de CLAUDE.md (classes créées, déplacées ou supprimées).
+
 - [ ] **4.1** 🌐🟡 Créer une classe `WebsiteClient` qui centralise les 4 appels (URL, POST, lecture JSON, erreurs) et supprimer les 3 copies de `generatePostData`.
 - [ ] **4.2** 🟡 Garder un seul `formatTime` (dans `Chrono`) et supprimer les copies de `StopSessionDialog` et `RoomPanel`.
 - [ ] **4.3** 🟡 Supprimer le code mort :
@@ -320,7 +322,7 @@ Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'u
   3. Seulement ensuite, dans `build-jar.bat`, passer `--release 17` à `--release 25` (on garde le script plutôt que « Java: Export Jar »). Mettre à jour CLAUDE.md (« Java 21 » dans l'intro, section « Construire le JAR de livraison ») et `docs/installation-prod.md` (Java 25 exigé).
 
   Vérification : `javap -v` sur une classe du JAR donne la version majeure 69, et le JAR démarre sur chaque poste (en « Session hors ligne » tant que 0.4 et 0.5 ne sont pas faites).
-- [ ] **6.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.4).
+- [ ] **6.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.4). Retirer ensuite de CLAUDE.md la mention `localhost` (section « Appels au site web »).
 - [ ] **6.6** 🟡 Vérifier avec le développeur du site que les webservices exigent une authentification (actuellement `wstescape` renvoie le nom et le téléphone du client sans jeton).
 - [ ] **6.7** 🟡 Export et remontée des logs (reporté de 0.3). Fonctionnement à définir : il s'agit de prévoir plus qu'un simple zip des 14 derniers jours.
 

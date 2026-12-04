@@ -87,18 +87,13 @@ Les URL de prod sont **codées en dur**. Il n'existe aucun interrupteur prod/tes
 
 **Règle absolue : ne jamais tester les webservices de production.** Interdiction d'appeler toulousescape.fr (curl, scripts…) et interdiction de lancer l'application tant qu'elle pointe vers la prod. Les tests se font uniquement contre un serveur local ou un faux serveur, après avoir vérifié dans le code l'URL réellement utilisée. Toute modification du code des webservices doit être proposée et validée avant d'être faite. En cas de doute, demander.
 
-Exception : on peut lancer l'application pour tester **uniquement en « Session hors ligne »** (menu Configuration), sans jamais cliquer sur le bouton de recherche de session. Dans ce mode, aucun appel ne part vers le site : l'id de session reste à 0, donc pas de `wsend`, et « Modifier » est désactivé, donc pas de `wsupdate`. Si le bouton de recherche a été cliqué, même par erreur, fermer le logiciel sans clore la session. Le polling, le démarrage automatique et le `wsend` seraient sinon actifs sur la vraie session.
+Exception : on peut lancer l'application pour tester **uniquement en « Session hors ligne »** (menu Configuration), **dès le lancement du logiciel**, sans partie synchronisée avant, et sans jamais cliquer sur le bouton de recherche de session. Dans ce mode, aucun appel ne part vers le site : l'id de session reste à 0, donc pas de `wsend`, et « Modifier » est désactivé, donc pas de `wsupdate`. Si le bouton de recherche a été cliqué, même par erreur, fermer le logiciel sans clore la session. Le polling, le démarrage automatique et le `wsend` seraient sinon actifs sur la vraie session. Tant que la tâche 1.3 de la roadmap n'est pas faite, `resetSession()` ne remet pas l'id à 0 : une partie hors ligne lancée après une partie synchronisée, sans relancer le logiciel, clôturerait la session précédente sur le site.
 
-Bugs connus (non corrigés) :
-- `PaymentDialog.sendDataToWebsite` : `sessionMap.get("id") != "0"` compare des références. Le POST part donc même avec une session 0.
-- `ChronoPanel.getSessionFromWebsite` : le JSON est parsé avant le test `"nosession"`. Une `JSONException` est alors levée et le message « Merci de synchroniser une session » ne s'affiche jamais.
-- `ChronoPanel.getSessionFromWebsite` : l'id de session est extrait par `substring` et suppose que la réponse commence par `{"session":"<id>",`.
-
-Piste envisagée pour tester (non implémentée) : rendre l'URL de base configurable avec la prod par défaut, ajouter un faux serveur Java (`com.sun.net.httpserver.HttpServer`) qui journalise les requêtes reçues, et afficher `[TEST]` dans le titre de la fenêtre hors prod.
+Les bugs connus des webservices et le plan pour les tester (URL configurable, faux serveur, `[TEST]` dans le titre) sont dans la roadmap, phases 0 et 1.
 
 ## Roadmap : à relire avant toute modification
 
-[roadmap.md](roadmap.md) liste les améliorations à faire, par phase et par priorité. Il recense aussi les bugs connus ci-dessus.
+[roadmap.md](roadmap.md) liste les améliorations à faire, par phase et par priorité, ainsi que les bugs connus.
 
 - **Toujours présenter un plan avant de coder**, et attendre qu'il soit validé explicitement. C'est valable pour chaque tâche de la roadmap comme pour toute autre modification du code. Le plan indique les fichiers touchés, les changements et la vérification prévue. Une fois la tâche finie, ne pas enchaîner sur la suivante sans un nouveau plan validé.
 - **Mémoire de Claude** : elle est propre au poste. Quand Claude ajoute ou modifie une mémoire, il demande s'il faut aussi l'écrire dans CLAUDE.md ou dans un autre `.md` versionné, pour la retrouver sur les autres postes de développement.
