@@ -30,7 +30,9 @@ C:\Toulousescape\
     │   ├── alarm.mp3              alarme
     │   └── close.png, start.png, stop.png, …   icônes du logiciel
     └── logs\                      journaux, créés automatiquement
-        └── LogicielGM_<date>_<heure>_0.log
+        ├── LogicielGM_<date>_<heure>_lancement_0.log         démarrage du logiciel
+        ├── LogicielGM_<date>_<heure>_session-12345_0.log     une partie synchronisée (id de session)
+        └── LogicielGM_<date>_<heure>_session-horsligne_0.log une partie hors ligne
 ```
 
 Dans cet exemple, la salle a pour pseudo `TP`. Pour une autre salle, remplacer `TP` par son pseudo, par exemple `RT`. Le pseudo doit être **identique** à trois endroits :
@@ -106,4 +108,4 @@ Avant une mise à jour, une copie de sauvegarde de `resources\` (sans le dossier
 
 - **Icônes manquantes, ou salle introuvable** : le logiciel n'a pas été lancé depuis le bon dossier (voir la section 3).
 - **Une musique ou un indice ne se joue pas** : vérifier que le fichier est bien dans `resources\<pseudo>\`, avec exactement le nom indiqué dans la configuration (majuscules, espaces, accents).
-- **Pour signaler un problème**, ouvrir le menu Configuration > « Ouvrir le dossier des logs », puis envoyer le fichier `LogicielGM_<date>_<heure>_0.log` du lancement concerné. Il indique l'heure du problème. Les journaux ne contiennent ni le nom ni le téléphone complet des clients.
+- **Pour signaler un problème**, ouvrir le menu Configuration > « Ouvrir le dossier des logs », puis envoyer le fichier de la partie concernée (`..._session-<id>_0.log`, ou `..._session-horsligne_0.log`) et le fichier `..._lancement_0.log` du même jour. Chaque ligne indique l'heure. Les journaux ne contiennent ni le nom ni le téléphone complet des clients.

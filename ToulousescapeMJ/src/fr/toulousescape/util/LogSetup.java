@@ -22,8 +22,12 @@ import java.util.logging.Logger;
 /**
  * Configuration unique des logs, appelee en toute premiere ligne de Main.
  *
- * - Fichiers dans <racine>/logs/, un par lancement : LogicielGM_aaaa-mm-jj_hh-mm-ss_<n>.log,
- *   en UTF-8, 10 Mo au plus par fichier et 5 fichiers au plus par lancement.
+ * - Fichiers dans <racine>/logs/, en UTF-8, 10 Mo au plus par fichier et 5 fichiers au plus :
+ *   LogicielGM_aaaa-mm-jj_hh-mm-ss_lancement_<n>.log  demarrage et tout ce qui se passe entre deux sessions ;
+ *   LogicielGM_aaaa-mm-jj_hh-mm-ss_session-<id>_<n>.log  une session synchronisee ;
+ *   LogicielGM_aaaa-mm-jj_hh-mm-ss_session-horsligne_<n>.log  une session hors ligne.
+ *   Les lignes d'une session ne vont que dans son fichier (pas de doublon), qui commence
+ *   par un rappel de l'environnement (version, salle, sortie audio, ecrans).
  * - Reglages lus dans <racine>/config.properties :
  *   log.level (INFO par defaut, FINE pour le detail) et log.retention.days (14 par defaut).
  * - Au demarrage, suppression des logs plus vieux que la retention ; les anciens logs
@@ -50,33 +54,43 @@ public final class LogSetup {
 
 	private static final Logger LOG = Logger.getLogger(LogSetup.class.getName());
 
+	private static final LineFormatter FORMATTER = new LineFormatter();
+
+	/** Handler unique branche sur le logger racine : il ecrit dans le fichier actif. */
+	private static final SwitchHandler SWITCH = new SwitchHandler();
+
+	private static File logDir;
+	private static FileHandler launchHandler;
+	private static String launchFileName;
+	private static FileHandler sessionHandler;
+	private static String sessionLabel;
+	private static Level level = Level.INFO;
+	private static Runnable sessionHeader;
+	private static String lastOpenedName;
+
 	private LogSetup() {
 	}
 
 	public static void init() {
 		File dir = new File(LOG_DIR);
 		dir.mkdirs();
+		logDir = dir;
 
-		// 1. Handlers : fichier (UTF-8) et console (pour le developpement)
+		// 1. Handlers : fichier actif (UTF-8) et console (pour le developpement)
 		Logger root = Logger.getLogger("");
 		for (Handler h : root.getHandlers()) {
 			root.removeHandler(h);
 		}
-		LineFormatter formatter = new LineFormatter();
 		ConsoleHandler console = new ConsoleHandler();
 		console.setLevel(Level.ALL);
-		console.setFormatter(formatter);
+		console.setFormatter(FORMATTER);
 		root.addHandler(console);
-		String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
-		String pattern = new File(dir, PREFIX + stamp + "_%g.log").getAbsolutePath().replace('\\', '/');
-		try {
-			FileHandler file = new FileHandler(pattern, MAX_FILE_SIZE, MAX_FILES, false);
-			file.setEncoding("UTF-8");
-			file.setLevel(Level.ALL);
-			file.setFormatter(formatter);
-			root.addHandler(file);
-		} catch (IOException | SecurityException e) {
-			LOG.log(Level.SEVERE, "Fichier de log impossible a creer (" + pattern + "), logs en console seulement", e);
+		SWITCH.setLevel(Level.ALL);
+		root.addHandler(SWITCH);
+		launchHandler = openFile("lancement");
+		if (launchHandler != null) {
+			launchFileName = lastOpenedName;
+			SWITCH.setTarget(launchHandler);
 		}
 
 		// 2. Exceptions non attrapees
@@ -85,7 +99,7 @@ public final class LogSetup {
 
 		// 3. Reglages (lus apres les handlers, pour journaliser une eventuelle conversion du fichier)
 		Properties config = readConfig();
-		Level level = parseLevel(config.getProperty(LEVEL_KEY));
+		level = parseLevel(config.getProperty(LEVEL_KEY));
 		APP_LOGGER.setLevel(level);
 		int retentionDays = parseRetention(config.getProperty(RETENTION_KEY));
 
@@ -93,13 +107,128 @@ public final class LogSetup {
 		moveOldRootLogs(dir);
 		deleteOldLogs(dir, retentionDays);
 
+		logVersion();
+		LOG.info("Rétention des logs : " + retentionDays + " jours");
+	}
+
+	/** Version, Java, Windows et racine : en tete du fichier de lancement et de chaque session. */
+	private static void logVersion() {
 		LOG.info("Démarrage ToulousescapeMJ version " + Version.VERSION
 				+ " | Java " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ")"
 				+ " | " + System.getProperty("os.name") + " " + System.getProperty("os.version")
 				+ " " + System.getProperty("os.arch"));
 		LOG.info("Racine des données : " + new File(ResourcePaths.ROOT).getAbsolutePath()
-				+ " | logs : " + dir.getAbsolutePath()
-				+ " | niveau " + level.getName() + " | rétention " + retentionDays + " jours");
+				+ " | logs : " + (logDir == null ? "?" : logDir.getAbsolutePath())
+				+ " | niveau " + level.getName());
+	}
+
+	/** Rappel de l'environnement (salle, sortie audio, ecrans) ecrit en tete de chaque session. */
+	public static void setSessionHeader(Runnable header) {
+		sessionHeader = header;
+	}
+
+	/** Libelle de la session en cours ("session-123", "session-horsligne"), ou null. */
+	public static synchronized String currentSession() {
+		return sessionLabel;
+	}
+
+	/**
+	 * Ouvre le fichier de log d'une session. Sans effet si cette session est deja ouverte
+	 * (le polling renvoie le meme id toutes les 2 s). Une autre session encore ouverte est fermee.
+	 */
+	public static synchronized void startSession(String label) {
+		String clean = label.replaceAll("[^A-Za-z0-9-]", "_");
+		if (clean.equals(sessionLabel) || logDir == null) {
+			return;
+		}
+		if (sessionLabel != null) {
+			LOG.warning("Fermeture de " + sessionLabel + " sans Stop (remplacée par " + clean + ")");
+			endSession();
+		}
+		FileHandler handler = openFile(clean);
+		if (handler == null) {
+			return; // les lignes restent dans le fichier de lancement
+		}
+		LOG.info("Ouverture de " + clean + " : journal dans " + lastOpenedName);
+		sessionHandler = handler;
+		sessionLabel = clean;
+		SWITCH.setTarget(handler);
+		LOG.info("Début de " + clean + " (fichier de lancement : " + launchFileName + ")");
+		logVersion();
+		if (sessionHeader != null) {
+			try {
+				sessionHeader.run();
+			} catch (RuntimeException e) {
+				LOG.log(Level.WARNING, "Rappel de l'environnement impossible", e);
+			}
+		}
+	}
+
+	/** Ferme le fichier de la session en cours et revient au fichier de lancement. */
+	public static synchronized void endSession() {
+		if (sessionLabel == null) {
+			return;
+		}
+		String label = sessionLabel;
+		LOG.info("Fin de " + label);
+		SWITCH.setTarget(launchHandler);
+		sessionHandler.close();
+		sessionHandler = null;
+		sessionLabel = null;
+		LOG.info("Fermeture de " + label);
+	}
+
+	private static FileHandler openFile(String label) {
+		String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+		String pattern = new File(logDir, PREFIX + stamp + "_" + label + "_%g.log").getAbsolutePath().replace('\\', '/');
+		try {
+			FileHandler file = new FileHandler(pattern, MAX_FILE_SIZE, MAX_FILES, false);
+			file.setEncoding("UTF-8");
+			file.setLevel(Level.ALL);
+			file.setFormatter(FORMATTER);
+			lastOpenedName = new File(pattern.replace("%g", "0")).getName();
+			return file;
+		} catch (IOException | SecurityException e) {
+			LOG.log(Level.SEVERE, "Fichier de log impossible a creer (" + pattern + ")", e);
+			return null;
+		}
+	}
+
+	/**
+	 * Handler unique du logger racine : transmet chaque ligne au fichier actif (lancement ou session).
+	 * Le changement de fichier se fait sous le meme verrou que l'ecriture : aucune ligne perdue ni doublee.
+	 */
+	static final class SwitchHandler extends Handler {
+
+		private Handler target;
+
+		synchronized void setTarget(Handler handler) {
+			target = handler;
+		}
+
+		@Override
+		public synchronized void publish(LogRecord record) {
+			if (target != null && isLoggable(record)) {
+				target.publish(record);
+			}
+		}
+
+		@Override
+		public synchronized void flush() {
+			if (target != null) {
+				target.flush();
+			}
+		}
+
+		@Override
+		public synchronized void close() {
+			if (sessionHandler != null) {
+				sessionHandler.close();
+			}
+			if (launchHandler != null) {
+				launchHandler.close();
+			}
+		}
 	}
 
 	private static Properties readConfig() {

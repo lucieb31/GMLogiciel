@@ -68,6 +68,8 @@ public class Main {
 		IndiceManager manager = new IndiceManager(salle);
 		manager.loadIndices();
 		logEnvironment(salle, manager);
+		final Salle salleForLogs = salle;
+		LogSetup.setSessionHeader(() -> logEnvironment(salleForLogs, manager));
 
 		EnigmesPanel enigmePanel = new EnigmesPanel(manager, session, salle);
 		IndicesPanel indicePanel = new IndicesPanel(manager, session, salle);

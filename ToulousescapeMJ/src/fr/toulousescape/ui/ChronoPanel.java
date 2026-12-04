@@ -39,6 +39,7 @@ import org.json.JSONObject;
 
 import fr.toulousescape.util.Chrono;
 import fr.toulousescape.util.Images;
+import fr.toulousescape.util.LogSetup;
 import fr.toulousescape.util.Player;
 import fr.toulousescape.util.Salle;
 import fr.toulousescape.util.Session;
@@ -333,6 +334,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 				firstLaunch = true;
 				preambuleMusicIsRunning = false;
 				updateInfosButton.setEnabled(false);
+				LogSetup.endSession();
 			}
 		});
 		chronoButtonsPanel.add(stopButton);
@@ -679,6 +681,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 		} else {
 			boolean somethingToPay = false;
 			String session = all.substring(all.indexOf(":")+2, all.indexOf(",") - 1);
+			LogSetup.startSession("session-" + session);
 			soundButton.setEnabled(true);
 			startButton.setEnabled(true);
 			if (! autoStartTimerRunning) {
@@ -829,6 +832,9 @@ public class ChronoPanel extends JPanel implements TimerListener {
 	}
 
 	public void setPlayable(boolean enabled) {
+		if (enabled && LogSetup.currentSession() == null) {
+			LogSetup.startSession("session-horsligne");
+		}
 		LOG.info("Session hors ligne : " + (enabled ? "activée" : "désactivée"));
 		this.soundButton.setEnabled(enabled);
 		this.startButton.setEnabled(enabled);
