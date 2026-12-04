@@ -109,3 +109,5 @@ Piste envisagée pour tester (non implémentée) : rendre l'URL de base configur
 La branche principale est `master`. Les messages de commit sont courts et préfixés si besoin (`[FIX] ...`), en français ou en anglais.
 
 **N'ajouter au commit que les fichiers modifiés pour la tâche, en les nommant un par un** (`git add chemin/fichier1 chemin/fichier2`). Jamais `git add` sur un dossier, ni `git add .`, `-A` ou `*`. Le dépôt contient beaucoup de fichiers non suivis qui ne doivent pas partir : logs, zips, fichiers de travail. Avant `git commit`, relire la liste avec `git diff --cached --name-only`.
+
+Les formes évidentes (`git add .`, `-A`, `--all`, `-u`, `git commit -a`) sont aussi bloquées par des règles `deny` dans [.claude/settings.json](.claude/settings.json), pour Bash et PowerShell. Ces règles ne détectent pas un `git add` sur un dossier : la consigne ci-dessus reste donc nécessaire.
