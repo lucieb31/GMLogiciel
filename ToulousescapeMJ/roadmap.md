@@ -40,7 +40,7 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
   Vérification : compilation, puis `git diff` (seuls les chemins changent, Cp1252 et CRLF préservés).
 
-- [x] **0.2** 🔴 (2026-12-02, parties A et B ; la C reste avec 0.4) Tout passer en UTF-8 : fichiers de données et sources. **À faire juste après 0.1.** ⚠️ Reste à vérifier dans l'interface : les accents dans la fenêtre MJ et sur l'écran de la salle.
+- [x] **0.2** 🔴 (2026-12-02, parties A et B ; la C reste avec 0.4) Tout passer en UTF-8 : fichiers de données et sources. **À faire juste après 0.1.** Accents vérifiés dans l'interface le 2026-12-04 (fenêtre MJ et écran de la salle, TP et RT).
 
   **Bug actif en prod.** Les postes tournent en Java 18 ou plus, où `FileReader` et `FileWriter` utilisent UTF-8 par défaut. Or les fichiers de données ont des encodages mélangés. Constaté dans `GMLogiciel/resources/` le 2026-12-01 :
   - `TP/indices.properties`, `TP.properties` et `RT_test/RT/indices.properties` sont en Cp1252 ;
@@ -335,4 +335,5 @@ Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'u
 | 2026-12-02 | 5.1 | (aucun code) | Maquette E : bandeau immersif de C (affiche floutée, nom, chrono, Start/Pause/Stop, session) et zones énigmes, indices et interactions de D inchangées. |
 | 2026-12-02 | 5.1 | (aucun code) | Maquette E validée. |
 | 2026-12-02 | 0.2 A | 0d41a53 | `util/PropertiesFiles` : toutes les lectures et écritures de `.properties` en UTF-8, et conversion à la première lecture d'un fichier Cp1252 (original gardé en `.cp1252.bak`, conversion journalisée). Testé sur une copie des 11 `.properties` de TP et RT : contenu identique à une lecture de référence, `.bak` identique à l'original, deuxième lecture sans effet, fichiers déjà en UTF-8 non modifiés. Donnée abîmée trouvée dans l'original : l'indice 130 de TP contient « Ã§a » (à corriger à la main). |
-| 2026-12-02 | 0.2 B | (ce commit) | 16 sources converties de Cp1252 en UTF-8, en gardant le CRLF (aller-retour sans perte). Les classes compilées en UTF-8 sont identiques à l'octet près à celles compilées avant en Cp1252. `settings.json`, `build-jar.bat` et CLAUDE.md passés en UTF-8. Vérification dans l'interface encore à faire. |
+| 2026-12-02 | 0.2 B | 6dd4596 | 16 sources converties de Cp1252 en UTF-8, en gardant le CRLF (aller-retour sans perte). Les classes compilées en UTF-8 sont identiques à l'octet près à celles compilées avant en Cp1252. `settings.json`, `build-jar.bat` et CLAUDE.md passés en UTF-8. Vérification dans l'interface encore à faire. |
+| 2026-12-04 | 0.2 (vérification) | (ce commit) | Accents vérifiés sans lancer le logiciel ni appeler le site : un programme de test (hors dépôt) construit `EnigmesPanel`, `IndicesPanel` et `RoomPanel` sur une copie des données TP et RT, puis les dessine en PNG. Accents corrects dans la fenêtre MJ et sur l'écran de la salle. Conversion automatique de `RT/indices.properties` (Cp1252) confirmée sur la copie. Indice 130 de TP corrigé à la main dans `resources/TP/indices.properties` (« Ã§a » → « ça », fichier hors git). Non testé : JAR sur un poste en Java 17. |
