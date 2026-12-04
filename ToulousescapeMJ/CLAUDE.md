@@ -60,6 +60,7 @@ Ce sont des données propres à chaque poste ou salle, à ne pas versionner. Au 
 - réglages facultatifs dans `<racine>/config.properties` : `log.level` (`INFO` par défaut, `FINE` pour le détail) et `log.retention.days` (14 par défaut). Au lancement, les logs plus anciens sont supprimés, et les anciens logs de la racine sont déplacés dans `logs/` ;
 - les exceptions non attrapées (thread Swing, timers, threads) sont journalisées ;
 - menu Configuration > « Ouvrir le dossier des logs ».
+- pour analyser des logs : ouvrir [outils/analyse-logs.html](outils/analyse-logs.html) dans un navigateur et y glisser les fichiers. La page liste les erreurs regroupées, les bizarreries (envoi au site en échec, partie sans Stop, sortie audio absente, sons non joués, lignes audio accumulées, musique qui continue après l'arrêt…), les parties, les sessions et la chronologie. Tout reste dans le navigateur. Quand on ajoute un message de log, vérifier que les motifs de la page (`findAnomalies`) le reconnaissent encore.
 
 Chaque classe déclare `private static final Logger LOG = Logger.getLogger(MaClasse.class.getName());`. Ne pas utiliser `System.out` ni `printStackTrace`, mais `LOG.log(Level.SEVERE, "contexte", e)`. **RGPD** : ne jamais journaliser le nom, le commentaire ni la réponse brute du site ; le téléphone est masqué (`ChronoPanel.maskPhone`). Le polling `wstescape` n'écrit une ligne en INFO que si la réponse change.
 

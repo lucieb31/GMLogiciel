@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Analyse des logs ToulousescapeMJ</title>
+<!--
+  Outil autonome : ouvrir ce fichier dans un navigateur, puis y glisser un ou plusieurs
+  fichiers LogicielGM_*.log. Tout est analysé dans le navigateur : aucun fichier n'est envoyé.
+  Format attendu (version 32 et suivantes) :
+  2026-12-04 14:03:12.345 INFO    [AWT-EventQueue-0] ChronoPanel - message
+-->
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #667085; --line: #e3e6eb;
+    --red: #c62828; --red-bg: #fdecec; --orange: #b45309; --orange-bg: #fff4e5;
+    --yellow: #8a6d00; --yellow-bg: #fffbe0; --blue: #1d4ed8; --green: #2e7d32;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: #1d2330; color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header .hint { color: #b8c0cc; font-size: 13px; }
+  main { padding: 18px 24px 60px; max-width: 1500px; margin: 0 auto; }
+  #drop { border: 2px dashed #9aa4b2; border-radius: 10px; padding: 26px; text-align: center; background: var(--card); color: var(--muted); }
+  #drop.over { border-color: var(--blue); background: #eef3ff; color: var(--blue); }
+  #drop button, .btn { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #c5ccd6; background: #fff; cursor: pointer; }
+  #drop button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-top: 18px; padding: 14px 18px; }
+  section h2 { font-size: 16px; margin: 0 0 10px; display: flex; gap: 10px; align-items: baseline; }
+  section h2 .count { color: var(--muted); font-weight: 400; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+  .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; }
+  .muted { color: var(--muted); }
+  .sev { display: inline-block; min-width: 74px; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; text-align: center; }
+  .sev.r { background: var(--red-bg); color: var(--red); }
+  .sev.o { background: var(--orange-bg); color: var(--orange); }
+  .sev.y { background: var(--yellow-bg); color: var(--yellow); }
+  .sev.ok { background: #e8f5e9; color: var(--green); }
+  .anom { border-left: 4px solid var(--line); padding: 8px 12px; margin: 8px 0; border-radius: 4px; background: #fafbfc; }
+  .anom.r { border-color: var(--red); } .anom.o { border-color: var(--orange); } .anom.y { border-color: #d4b106; }
+  .anom .title { font-weight: 600; }
+  .anom .detail { color: #344054; margin-top: 2px; }
+  .refs a { margin-right: 8px; font-size: 12.5px; }
+  a { color: var(--blue); cursor: pointer; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  details summary { cursor: pointer; }
+  pre { margin: 6px 0 0; padding: 8px; background: #f3f4f6; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+  .filters { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .filters input[type=search] { padding: 5px 8px; border: 1px solid #c5ccd6; border-radius: 6px; min-width: 260px; font: inherit; }
+  .filters select { padding: 4px 6px; font: inherit; }
+  #chrono tr.lv-SEVERE td.msg { color: var(--red); font-weight: 600; }
+  #chrono tr.lv-WARNING td.msg { color: var(--orange); }
+  #chrono tr.lv-FINE td, #chrono tr.lv-FINER td, #chrono tr.lv-FINEST td { color: var(--muted); }
+  #chrono tr.flash td { background: #fff3a3; transition: background .3s; }
+  #chrono td { padding: 2px 8px; }
+  .pill { display: inline-block; padding: 0 7px; border-radius: 8px; background: #eef1f5; font-size: 12px; }
+  .empty { color: var(--muted); font-style: italic; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .stat { background: #f8f9fb; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .stat b { display: block; font-size: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Analyse des logs ToulousescapeMJ</h1>
+  <span class="hint">Les fichiers restent sur ce poste : rien n'est envoyé.</span>
+</header>
+<main>
+  <div id="drop">
+    <p><b>Glisser ici un ou plusieurs fichiers <span class="mono">LogicielGM_*.log</span></b><br>
+      par exemple tous les fichiers d'une journée : le fichier de lancement et ceux des sessions.</p>
+    <input type="file" id="fileInput" multiple accept=".log,.txt" hidden>
+    <button class="primary" id="pick">Choisir des fichiers…</button>
+    <button id="clear">Tout effacer</button>
+  </div>
+  <div id="out"></div>
+</main>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------- Lecture des fichiers
+
+const LINE_RE = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}\.\d{3}) (SEVERE|WARNING|INFO|CONFIG|FINE|FINER|FINEST)\s+\[(.*?)\] (\S+) - (.*)$/;
+const NAME_RE = /LogicielGM_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})_(?:(lancement|session-[A-Za-z0-9_-]+?)_)?(\d+)\.log$/;
+const LEVEL_RANK = { SEVERE: 5, WARNING: 4, INFO: 3, CONFIG: 2, FINE: 1, FINER: 0, FINEST: 0 };
+
+const state = { files: new Map() }; // nom -> { name, text }
+
+/** Découpe un fichier en entrées ; les lignes de stack trace sont rattachées à l'entrée précédente. */
+function parseFile(name, text) {
+  const m = NAME_RE.exec(name);
+  const kind = !m ? "inconnu" : (m[2] ? (m[2] === "lancement" ? "lancement" : "session") : "lancement-ancien");
+  const label = m && m[2] ? m[2] : (kind === "lancement-ancien" ? "lancement" : name);
+  const segKey = m ? m[1] + "|" + label : name;     // les fichiers _0, _1… d'un même segment sont regroupés
+  const entries = [];
+  let unrecognized = 0, current = null;
+  const lines = text.replace(/\r/g, "").split("\n");
+  lines.forEach((line, i) => {
+    const r = LINE_RE.exec(line);
+    if (r) {
+      current = {
+        date: r[1], time: r[2], ts: Date.parse(r[1] + "T" + r[2]), level: r[3], thread: r[4],
+        logger: r[5], msg: r[6], stack: [], file: name, lineNo: i + 1, segKey, kind, label
+      };
+      entries.push(current);
+    } else if (line.trim() !== "") {
+      if (current) current.stack.push(line); else unrecognized++;
+    }
+  });
+  return { name, kind, label, segKey, entries, unrecognized, lineCount: lines.length };
+}
+
+function analyzeAll() {
+  const parsed = [...state.files.values()].map(f => parseFile(f.name, f.text));
+  const all = [];
+  parsed.forEach(p => all.push(...p.entries));
+  all.sort((a, b) => a.ts - b.ts || (a.file < b.file ? -1 : a.file > b.file ? 1 : a.lineNo - b.lineNo));
+  all.forEach((e, i) => e.id = i);
+  return { parsed, all, segments: buildSegments(all), anomalies: findAnomalies(parsed, all), errors: groupErrors(all), parties: buildParties(all) };
+}
+
+// ---------------------------------------------------------------- Segments (lancements et sessions)
+
+function buildSegments(all) {
+  const segs = new Map();
+  for (const e of all) {
+    let s = segs.get(e.segKey);
+    if (!s) {
+      s = { key: e.segKey, kind: e.kind, label: e.label, files: new Set(), entries: [], first: e, last: e,
+            version: null, java: null, salle: null, output: null, starts: 0, stops: 0, indices: null,
+            errors: 0, warnings: 0, wsend: null, ended: false };
+      segs.set(e.segKey, s);
+    }
+    s.files.add(e.file); s.entries.push(e); s.last = e;
+    let r;
+    if ((r = /^Démarrage ToulousescapeMJ version (.+?) \| Java (\S+)/.exec(e.msg))) { s.version = s.version || r[1]; s.java = s.java || r[2]; }
+    if ((r = /^Salle (\S+) : (\d+) énigmes/.exec(e.msg))) s.salle = r[1];
+    if ((r = /^Salle chargée : (\S+)/.exec(e.msg))) s.salle = s.salle || r[1];
+    if ((r = /^Sortie audio configurée : (.*?) \| sorties disponibles/.exec(e.msg))) s.output = r[1];
+    if (/^Clic Start/.test(e.msg)) s.starts++;
+    if ((r = /^Clic Stop .*indices comptés : (\d+)/.exec(e.msg))) { s.stops++; s.indices = +r[1]; }
+    if (e.level === "SEVERE") s.errors++;
+    if (e.level === "WARNING") s.warnings++;
+    if (/^wsend : HTTP 200/.test(e.msg)) s.wsend = "envoyé";
+    else if (/^wsend : pas d'envoi/.test(e.msg)) s.wsend = "hors ligne";
+    else if (/^wsend : (erreur|échec|URL)/.test(e.msg)) s.wsend = "ÉCHEC";
+    if (/^Fin de (la session )?session-/.test(e.msg)) s.ended = true;
+  }
+  return [...segs.values()];
+}
+
+/** Parties : de « Clic Start » (hors reprise) à « Clic Stop », quel que soit le découpage en fichiers. */
+function buildParties(all) {
+  const parties = [];
+  let cur = null;
+  for (const e of all) {
+    if (/^Démarrage ToulousescapeMJ/.test(e.msg) && e.kind !== "session" && cur) {
+      cur.end = null; cur.interruptedBy = e; parties.push(cur); cur = null;
+    }
+    if (/^Clic Start/.test(e.msg) && !/reprise/.test(e.msg) && !cur) {
+      cur = { start: e, end: null, label: e.kind === "session" ? e.label : "(hors fichier de session)", indices: null, pauses: 0, errors: 0 };
+    } else if (cur) {
+      if (/^Clic Pause/.test(e.msg)) cur.pauses++;
+      if (e.level === "SEVERE") cur.errors++;
+      let r;
+      if ((r = /^Clic Stop .*indices comptés : (\d+)/.exec(e.msg))) { cur.end = e; cur.indices = +r[1]; parties.push(cur); cur = null; }
+    }
+  }
+  if (cur) parties.push(cur);
+  return parties;
+}
+
+// ---------------------------------------------------------------- Bizarreries
+
+function findAnomalies(parsed, all) {
+  const out = [];
+  const add = (sev, title, detail, refs) => out.push({ sev, title, detail, refs: refs || [] });
+  const byMsg = (re) => all.filter(e => re.test(e.msg));
+
+  // Fichiers non reconnus
+  for (const p of parsed) {
+    if (p.entries.length === 0) add("y", "Fichier non analysé : " + p.name, "Aucune ligne au format de la version 32 (fichier d'une version plus ancienne ?).");
+    else if (p.unrecognized > 0) add("y", p.unrecognized + " ligne(s) non reconnue(s) au début de " + p.name, "Lignes avant la première ligne datée.");
+  }
+
+  // 1. Résultats ou paiement non envoyés au site
+  const sendFail = byMsg(/^(wsend|wsupdate) : (erreur HTTP|échec|URL invalide)/);
+  if (sendFail.length) add("r", "Données non envoyées au site (" + sendFail.length + ")",
+    "wsend = résultats de fin de partie, wsupdate = paiement. À vérifier et à ressaisir dans le back-office.", sendFail);
+
+  // 2. Exceptions non attrapées
+  const uncaught = byMsg(/^Exception non attrapée/);
+  if (uncaught.length) add("r", "Exceptions non attrapées (" + uncaught.length + ")",
+    "Un thread du logiciel s'est arrêté sur une erreur (si c'est le timer du polling, la synchronisation automatique ne fonctionne plus).", uncaught);
+
+  // 3. Parties sans Stop
+  let running = null;
+  for (const e of all) {
+    if (/^Démarrage ToulousescapeMJ/.test(e.msg) && e.kind !== "session") {
+      if (running) add("r", "Logiciel relancé en pleine partie",
+        "Partie commencée à " + hm(running) + ", logiciel redémarré à " + hm(e) + " sans Stop (plantage ou fermeture ?).", [running, e]);
+      running = null;
+    }
+    if (/^Clic Start/.test(e.msg) && !/reprise/.test(e.msg)) running = e;
+    if (/^Clic Stop/.test(e.msg)) running = null;
+  }
+  if (running) add("o", "Partie sans Stop dans les fichiers importés",
+    "Partie commencée à " + hm(running) + " : pas de Stop ensuite. Logiciel fermé en cours de partie, ou fichier suivant non importé.", [running]);
+  const replaced = byMsg(/^Fermeture de session-\S+ sans Stop/);
+  if (replaced.length) add("o", "Session remplacée sans Stop (" + replaced.length + ")",
+    "Une nouvelle session (synchronisée ou hors ligne) a été ouverte alors que la précédente n'avait pas été arrêtée.", replaced);
+  const startNoSession = all.filter(e => /^Clic Start/.test(e.msg) && !/reprise/.test(e.msg) && e.kind === "lancement");
+  if (startNoSession.length) add("y", "Start hors fichier de session (" + startNoSession.length + ")",
+    "Le chrono a été lancé sans session synchronisée ni session hors ligne ouverte.", startNoSession);
+
+  // 4. Sortie audio configurée absente
+  const seenOut = new Set();
+  for (const e of byMsg(/^Sortie audio configurée : /)) {
+    const r = /^Sortie audio configurée : (.*?) \| sorties disponibles : \[(.*)\]$/.exec(e.msg);
+    if (!r) continue;
+    const conf = r[1], list = r[2].split(", ");
+    const key = conf + "|" + r[2];
+    if (seenOut.has(key)) continue; seenOut.add(key);
+    if (conf === "null") add("o", "Aucune sortie audio configurée", "Le son part sur la sortie par défaut de Windows.", [e]);
+    else if (!list.includes(conf)) add("o", "Sortie audio configurée absente du poste : « " + conf + " »",
+      "Sorties disponibles : " + r[2] + ". Le son part sur la sortie par défaut, peut-être pas sur les enceintes de la salle.", [e]);
+  }
+
+  // 5. Fichiers introuvables
+  const missing = new Map();
+  for (const e of all) for (const s of e.stack) {
+    const r = /FileNotFoundException: (.*?) \(/.exec(s);
+    if (r) { if (!missing.has(r[1])) missing.set(r[1], []); missing.get(r[1]).push(e); }
+  }
+  if (missing.size) add("o", "Fichiers introuvables (" + missing.size + ")",
+    [...missing.keys()].map(k => k + " (" + missing.get(k).length + " fois)").join(" ; "), [...missing.values()].map(v => v[0]));
+
+  // 6. Sons non joués (toutes causes)
+  const playFail = byMsg(/^Lecture impossible : /);
+  if (playFail.length) add("o", "Sons non joués (" + playFail.length + ")",
+    [...new Set(playFail.map(e => e.msg.replace(/^Lecture impossible : /, "").replace(/ \(sortie .*$/, "")))].slice(0, 8).join(" ; "), playFail);
+
+  // 7. Lignes audio accumulées
+  const lines = all.filter(e => { const r = /^Arrêt du son \((\d+) ligne/.exec(e.msg); return r && +r[1] >= 3; });
+  if (lines.length) add("o", "Lignes audio accumulées (" + lines.length + ")",
+    "À l'arrêt du son, 3 lignes ou plus étaient encore ouvertes : les lectures terminées ne sont pas fermées (voir A2). Max : "
+    + Math.max(...lines.map(e => +/\((\d+) ligne/.exec(e.msg)[1])) + " lignes.", lines);
+
+  // 8. Lectures : en parallèle après un arrêt, dans le thread Swing, jamais terminées
+  const open = new Map(); // thread -> lecture
+  const reads = [];
+  for (const e of all) {
+    let r;
+    if ((r = /^Lecture : (.*) \(sortie /.exec(e.msg))) { const rd = { start: e, file: r[1], end: null, thread: e.thread, seg: e.segKey }; open.set(e.thread + "|" + e.file, rd); reads.push(rd); }
+    else if ((r = /^(?:Fin de lecture|Lecture impossible) : (.*?)(?: après| \(sortie)/.exec(e.msg))) {
+      const k = e.thread + "|" + e.file; const rd = open.get(k);
+      if (rd && rd.file === r[1]) { rd.end = e; open.delete(k); }
+    }
+  }
+  // arrêt de la musique : « Arrêt du son » précédé d'un clic musique / Stop dans le même thread
+  const lingering = [];
+  for (let i = 0; i < all.length; i++) {
+    const e = all[i];
+    if (!/^Arrêt du son/.test(e.msg)) continue;
+    let ctx = null;
+    for (let j = i - 1; j >= 0 && all[j].ts >= e.ts - 50; j--) if (all[j].thread === e.thread) { ctx = all[j]; break; }
+    if (!ctx || !/^(Clic (Rafraîchir|Musique suivante|Stop)|Arrêt de la musique de préambule)/.test(ctx.msg)) continue;
+    for (const rd of reads) {
+      if (rd.file.startsWith("tools\\") || rd.start.ts >= e.ts) continue;
+      if (rd.end && rd.end.ts > e.ts + 3000) { if (!lingering.some(x => x.rd === rd)) lingering.push({ rd, stop: e }); }
+    }
+  }
+  if (lingering.length) add("o", "Musique qui continue après l'arrêt (" + lingering.length + ")",
+    lingering.map(x => x.rd.file + " : fin " + Math.round((x.rd.end.ts - x.stop.ts) / 1000) + " s après « " + "Arrêt du son" + " » de " + hm(x.stop)).join(" ; ")
+    + ". Le thread de lecture n'est pas arrêté (voir A2).", lingering.flatMap(x => [x.stop, x.rd.end]));
+  const swing = reads.filter(rd => /^AWT-EventQueue/.test(rd.thread));
+  if (swing.length) add("o", "Sons joués dans le thread de l'interface (" + swing.length + ")",
+    "La fenêtre MJ est figée pendant la lecture : " + swing.map(rd => rd.file + (rd.end ? " (" + ((rd.end.ts - rd.start.ts) / 1000).toFixed(1) + " s)" : "")).join(" ; ") + " (voir A3).", swing.map(rd => rd.start));
+  const neverEnded = reads.filter(rd => !rd.end);
+  if (neverEnded.length) add("y", "Lectures sans fin enregistrée (" + neverEnded.length + ")",
+    "Normal pour une musique encore en cours à la fermeture du logiciel ; sinon, lecture bloquée. "
+    + neverEnded.map(rd => rd.file + " (" + hm(rd.start) + ")").join(" ; "), neverEnded.map(rd => rd.start));
+
+  // 9. Polling du site en échec
+  const poll = byMsg(/^wstescape : (erreur HTTP|échec|réponse illisible|URL)/);
+  if (poll.length) add("y", "Récupération de session (wstescape) en échec (" + poll.length + ")",
+    "Erreurs de connexion au site ou réponse « pas de session ». Seuls les changements sont journalisés.", poll);
+
+  // 10. Écrans
+  for (const e of byMsg(/^Écrans configurés : \d+/)) {
+    const conf = +/(\d+)/.exec(e.msg)[1];
+    const detected = all.filter(x => x.file === e.file && /^Écran détecté/.test(x.msg) && Math.abs(x.ts - e.ts) < 2000).length;
+    if (conf > detected && e.kind !== "session") add("y", "Écrans : " + conf + " configuré(s), " + detected + " détecté(s)", "Un écran de la salle est peut-être débranché ou éteint.", [e]);
+  }
+
+  // 11. Versions multiples, conversions
+  const versions = new Set(byMsg(/^Démarrage ToulousescapeMJ version/).map(e => /version (.+?) \|/.exec(e.msg)[1]));
+  if (versions.size > 1) add("y", "Plusieurs versions du logiciel", [...versions].join(", "));
+  const conv = byMsg(/^Fichier converti de Cp1252/);
+  if (conv.length) add("y", "Fichiers convertis en UTF-8 (" + conv.length + ")", "Conversion automatique d'anciens fichiers .properties : vérifier les accents.", conv);
+
+  const order = { r: 0, o: 1, y: 2 };
+  return out.sort((a, b) => order[a.sev] - order[b.sev]);
+}
+
+// ---------------------------------------------------------------- Erreurs regroupées
+
+function groupErrors(all) {
+  const groups = new Map();
+  for (const e of all) {
+    if (e.level !== "SEVERE" && e.level !== "WARNING") continue;
+    const exc = (e.stack[0] || "").replace(/:.*$/, "");
+    const norm = e.msg.replace(/\d+/g, "#");
+    const key = e.level + "|" + e.logger + "|" + norm + "|" + exc;
+    let g = groups.get(key);
+    if (!g) { g = { level: e.level, logger: e.logger, msg: e.msg, exc, items: [] }; groups.set(key, g); }
+    g.items.push(e);
+  }
+  return [...groups.values()].sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level] || b.items.length - a.items.length);
+}
+
+// ---------------------------------------------------------------- Affichage
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hm = e => e.time.slice(0, 8) + (e.date ? " (" + e.date.slice(8, 10) + "/" + e.date.slice(5, 7) + ")" : "");
+const sevLabel = { r: "critique", o: "important", y: "à noter" };
+const ref = e => `<a data-ref="${e.id}">${esc(e.time.slice(0, 8))}</a>`;
+
+let result = null;
+
+function render() {
+  const out = document.getElementById("out");
+  if (state.files.size === 0) { out.innerHTML = ""; return; }
+  result = analyzeAll();
+  const { parsed, all, segments, anomalies, errors, parties } = result;
+  const nbSev = all.filter(e => e.level === "SEVERE").length, nbWarn = all.filter(e => e.level === "WARNING").length;
+
+  let h = "";
+  h += `<section><h2>Résumé</h2><div class="grid">
+    <div class="stat"><b>${parsed.length}</b>fichier(s)</div>
+    <div class="stat"><b>${all.length}</b>lignes</div>
+    <div class="stat"><b>${parties.length}</b>partie(s)</div>
+    <div class="stat"><b style="color:var(--red)">${anomalies.filter(a => a.sev === "r").length}</b>bizarrerie(s) critique(s)</div>
+    <div class="stat"><b style="color:var(--red)">${nbSev}</b>erreur(s) SEVERE</div>
+    <div class="stat"><b style="color:var(--orange)">${nbWarn}</b>avertissement(s)</div>
+  </div>
+  ${all.length ? `<p class="muted">Du ${esc(all[0].date)} ${esc(all[0].time)} au ${esc(all[all.length - 1].date)} ${esc(all[all.length - 1].time)}.</p>` : ""}</section>`;
+
+  // Bizarreries
+  h += `<section><h2>Bizarreries <span class="count">${anomalies.length}</span></h2>`;
+  if (!anomalies.length) h += `<p><span class="sev ok">RAS</span> Aucune bizarrerie détectée.</p>`;
+  for (const a of anomalies) {
+    const refs = a.refs.filter(Boolean);
+    h += `<div class="anom ${a.sev}"><div class="title"><span class="sev ${a.sev}">${sevLabel[a.sev]}</span> ${esc(a.title)}</div>
+      ${a.detail ? `<div class="detail">${esc(a.detail)}</div>` : ""}
+      ${refs.length ? `<div class="refs">Voir : ${refs.slice(0, 15).map(ref).join("")}${refs.length > 15 ? `<span class="muted">… +${refs.length - 15}</span>` : ""}</div>` : ""}</div>`;
+  }
+  h += `</section>`;
+
+  // Parties
+  h += `<section><h2>Parties <span class="count">de « Start » à « Stop »</span></h2>`;
+  if (!parties.length) h += `<p class="empty">Aucune partie (pas de clic Start).</p>`;
+  else {
+    h += `<table><tr><th>Session</th><th>Start</th><th>Stop</th><th>Durée</th><th>Indices</th><th>Pauses</th><th>Erreurs</th></tr>`;
+    for (const p of parties) {
+      const dur = p.end ? Math.round((p.end.ts - p.start.ts) / 60000) + " min" : "";
+      h += `<tr><td class="mono">${esc(p.label)}</td><td>${ref(p.start)}</td>
+        <td>${p.end ? ref(p.end) : `<span class="sev r">sans Stop</span>`}</td><td>${dur}</td>
+        <td>${p.indices ?? ""}</td><td>${p.pauses}</td><td>${p.errors ? `<span class="sev r">${p.errors}</span>` : "0"}</td></tr>`;
+    }
+    h += `</table>`;
+  }
+  h += `</section>`;
+
+  // Fichiers et segments
+  h += `<section><h2>Lancements et sessions <span class="count">${segments.length}</span></h2>
+    <table><tr><th>Type</th><th>Libellé</th><th>Début</th><th>Fin</th><th>Version</th><th>Salle</th><th>Sortie audio</th><th>Start / Stop</th><th>wsend</th><th>Erreurs</th><th>Fichiers</th></tr>`;
+  for (const s of segments) {
+    const type = s.kind === "session" ? "session" : s.kind === "lancement-ancien" ? "lancement (ancien nommage)" : s.kind;
+    const fin = s.kind === "session" && !s.ended ? `${ref(s.last)} <span class="sev o">non fermée</span>` : ref(s.last);
+    const ws = s.wsend === "ÉCHEC" ? `<span class="sev r">échec</span>` : esc(s.wsend || "");
+    h += `<tr><td>${esc(type)}</td><td class="mono">${esc(s.label)}</td><td>${ref(s.first)}</td><td>${fin}</td>
+      <td>${esc(s.version || "")}</td><td>${esc(s.salle || "")}</td><td>${esc(s.output || "")}</td>
+      <td>${s.starts} / ${s.stops}</td><td>${ws}</td>
+      <td>${s.errors ? `<span class="sev r">${s.errors}</span>` : 0}${s.warnings ? ` <span class="sev o">${s.warnings} avert.</span>` : ""}</td>
+      <td class="mono muted">${[...s.files].map(esc).join("<br>")}</td></tr>`;
+  }
+  h += `</table></section>`;
+
+  // Erreurs
+  h += `<section><h2>Erreurs et avertissements <span class="count">${errors.length} type(s)</span></h2>`;
+  if (!errors.length) h += `<p><span class="sev ok">RAS</span> Aucune ligne SEVERE ni WARNING.</p>`;
+  else {
+    h += `<table><tr><th>Niveau</th><th>Nb</th><th>Première</th><th>Dernière</th><th>Classe</th><th>Message</th></tr>`;
+    for (const g of errors) {
+      const first = g.items[0], last = g.items[g.items.length - 1];
+      const stack = first.stack.length ? `<details><summary class="muted">${esc(g.exc || "détail")}</summary><pre>${esc(first.stack.join("\n"))}</pre></details>` : "";
+      h += `<tr><td><span class="sev ${g.level === "SEVERE" ? "r" : "o"}">${g.level}</span></td><td>${g.items.length}</td>
+        <td>${ref(first)}</td><td>${ref(last)}</td><td class="mono">${esc(g.logger)}</td>
+        <td class="mono">${esc(g.msg)}${stack}</td></tr>`;
+    }
+    h += `</table>`;
+  }
+  h += `</section>`;
+
+  // Chronologie
+  const segOptions = segments.map(s => `<option value="${esc(s.key)}">${esc(s.label)} – ${esc(s.first.time.slice(0, 8))}</option>`).join("");
+  h += `<section><h2>Chronologie <span class="count" id="chronoCount"></span></h2>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Rechercher (message, classe, thread)…">
+      <label>Niveau min. <select id="lvl"><option value="0">tout (FINE compris)</option><option value="3" selected>INFO</option><option value="4">WARNING</option><option value="5">SEVERE</option></select></label>
+      <label>Segment <select id="seg"><option value="">tous</option>${segOptions}</select></label>
+    </div>
+    <table id="chrono"><thead><tr><th>Heure</th><th>Niveau</th><th>Thread</th><th>Classe</th><th>Message</th></tr></thead><tbody></tbody></table>
+    <p id="more" class="muted"></p></section>`;
+
+  out.innerHTML = h;
+  ["q", "lvl", "seg"].forEach(id => document.getElementById(id).addEventListener("input", renderChrono));
+  renderChrono();
+}
+
+const MAX_ROWS = 4000;
+function renderChrono(highlightId) {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const lvl = +document.getElementById("lvl").value;
+  const seg = document.getElementById("seg").value;
+  const rows = result.all.filter(e => (LEVEL_RANK[e.level] >= lvl || e.id === highlightId)
+    && (!seg || e.segKey === seg)
+    && (!q || (e.msg + " " + e.logger + " " + e.thread).toLowerCase().includes(q)));
+  let shown = rows;
+  if (rows.length > MAX_ROWS) {
+    const idx = highlightId != null ? rows.findIndex(e => e.id === highlightId) : 0;
+    const from = Math.max(0, Math.min(idx - MAX_ROWS / 2, rows.length - MAX_ROWS));
+    shown = rows.slice(from, from + MAX_ROWS);
+  }
+  document.getElementById("chronoCount").textContent = rows.length + " ligne(s)";
+  document.getElementById("more").textContent = rows.length > MAX_ROWS ? `Affichage limité à ${MAX_ROWS} lignes : affiner la recherche.` : "";
+  document.querySelector("#chrono tbody").innerHTML = shown.map(e => {
+    const stack = e.stack.length ? `<details><summary class="muted">${esc(e.stack[0].slice(0, 140))}</summary><pre>${esc(e.stack.join("\n"))}</pre></details>` : "";
+    return `<tr id="e${e.id}" class="lv-${e.level}"><td class="mono">${esc(e.time)}</td><td>${e.level}</td>
+      <td class="mono muted">${esc(e.thread)}</td><td class="mono">${esc(e.logger)}</td>
+      <td class="msg mono">${esc(e.msg)}${stack}<div class="muted" style="font-size:11px">${esc(e.file)}:${e.lineNo}</div></td></tr>`;
+  }).join("");
+}
+
+function goTo(id) {
+  document.getElementById("q").value = "";
+  document.getElementById("seg").value = "";
+  renderChrono(id);
+  const row = document.getElementById("e" + id);
+  if (row) { row.scrollIntoView({ block: "center" }); row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 2500); }
+}
+
+// ---------------------------------------------------------------- Import
+
+async function addFiles(fileList) {
+  for (const f of fileList) state.files.set(f.name, { name: f.name, text: await f.text() });
+  render();
+}
+
+/** Pour les tests automatiques : window.loadTexts([{ name, text }]). */
+window.loadTexts = function (list) { list.forEach(f => state.files.set(f.name, f)); render(); };
+
+document.getElementById("pick").onclick = () => document.getElementById("fileInput").click();
+document.getElementById("fileInput").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+document.getElementById("clear").onclick = () => { state.files.clear(); render(); };
+const drop = document.getElementById("drop");
+["dragenter", "dragover"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+document.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+document.addEventListener("click", e => { const a = e.target.closest("a[data-ref]"); if (a) goTo(+a.dataset.ref); });
+</script>
+</body>
+</html>
