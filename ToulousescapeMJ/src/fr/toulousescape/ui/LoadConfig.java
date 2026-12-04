@@ -1,5 +1,8 @@
 package fr.toulousescape.ui;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import fr.toulousescape.util.PropertiesFiles;
 import fr.toulousescape.util.ResourcePaths;
 import fr.toulousescape.util.SallesProperties;
@@ -9,6 +12,8 @@ import java.util.List;
 import java.util.Properties;
 
 public class LoadConfig {
+
+	private static final Logger LOG = Logger.getLogger(LoadConfig.class.getName());
 
 	private boolean firstStart;
 	
@@ -39,7 +44,7 @@ public class LoadConfig {
 //			}
 			selectedSalle = props.getProperty("salle.selected");
 		} catch (NumberFormatException | IOException e) {
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Lecture impossible de config.properties", e);
 		}
 	}
 
@@ -72,7 +77,7 @@ public class LoadConfig {
 		try {
 			PropertiesFiles.store(props, configFile, "");
 		} catch (IOException e) {
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Écriture impossible de config.properties", e);
 		}
 	}
 }

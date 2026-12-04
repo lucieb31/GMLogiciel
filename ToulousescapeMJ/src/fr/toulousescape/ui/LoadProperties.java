@@ -1,5 +1,8 @@
 package fr.toulousescape.ui;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import fr.toulousescape.util.PropertiesFiles;
 import fr.toulousescape.util.ResourcePaths;
 import java.awt.FlowLayout;
@@ -19,6 +22,8 @@ import fr.toulousescape.util.Salle;
 import fr.toulousescape.util.SallesProperties;
 
 public class LoadProperties extends JDialog {
+
+	private static final Logger LOG = Logger.getLogger(LoadProperties.class.getName());
 	private static final long serialVersionUID = 1774246272215109108L;
 
 	private JComboBox<String> sallesName;
@@ -50,7 +55,7 @@ public class LoadProperties extends JDialog {
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Chargement de la salle " + fileName + " impossible", e);
 		}
 
 		chooseSallePanel = new JPanel(new FlowLayout());
@@ -82,7 +87,7 @@ public class LoadProperties extends JDialog {
 					salle = new Salle(salleName, p, file);
 					dispose();
 				} catch (Exception e1) {
-					e1.printStackTrace();
+					LOG.log(Level.SEVERE, "Chargement de la salle choisie impossible", e1);
 				}
 			}
 		});

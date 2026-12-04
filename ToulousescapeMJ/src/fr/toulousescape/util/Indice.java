@@ -1,10 +1,15 @@
 package fr.toulousescape.util;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import java.awt.Color;
 
 import javax.swing.ImageIcon;
 
 public class Indice {
+
+	private static final Logger LOG = Logger.getLogger(Indice.class.getName());
 	
 	public final static String TYPE_TEXTE = "txt";
 	public final static String TYPE_IMAGE = "img";
@@ -112,7 +117,6 @@ public class Indice {
 	
 	public String getSonWithUrl()
 	{
-		System.out.println(IndiceManager.indiceURL() + son);
 		return IndiceManager.indiceURL() + son;
 	}
 

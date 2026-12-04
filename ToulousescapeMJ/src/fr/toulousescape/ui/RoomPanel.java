@@ -1,5 +1,8 @@
 package fr.toulousescape.ui;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -19,6 +22,8 @@ import fr.toulousescape.util.listeners.IndiceListener;
 import fr.toulousescape.util.listeners.TimerListener;
 
 public class RoomPanel extends JPanel implements TimerListener, IndiceListener{
+
+	private static final Logger LOG = Logger.getLogger(RoomPanel.class.getName());
 
 	private static final long serialVersionUID = 815643021921333105L;
 	private JLabel chronoLabel;
@@ -79,11 +84,9 @@ public class RoomPanel extends JPanel implements TimerListener, IndiceListener{
 
 	private Color getPropertyColor(Properties p, String colorType) {
 		String data = p.getProperty(colorType);
-		System.out.println("Raw color : "+data);
 		if (data != null) {
 			String[] elements = data.split(",");
 			if (elements != null && elements.length == 3) {
-				System.out.println("Color is ok");
 				return new Color(new Integer(elements[0]),new Integer(elements[1]), new Integer(elements[2]));
 			}
 		}
@@ -151,7 +154,6 @@ public class RoomPanel extends JPanel implements TimerListener, IndiceListener{
 		clueLabel.setText("");
 		clueLabel.setIcon(null);
 		if (texte != null) {
-			System.out.println("TAILLE : "+texte.length());
 			clueText.setFont(classic);
 			if (texte.length() > 90) {
 				clueText.setFont(little);

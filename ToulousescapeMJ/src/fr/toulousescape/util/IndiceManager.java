@@ -1,19 +1,18 @@
 package fr.toulousescape.util;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
-import org.jdom2.Document;
-import org.jdom2.Element;
-import org.jdom2.JDOMException;
-import org.jdom2.input.SAXBuilder;
-
 public class IndiceManager {
+
+	private static final Logger LOG = Logger.getLogger(IndiceManager.class.getName());
 
 	private List<Indice> indicesForEnigma = new ArrayList<Indice>();
 	private List<Indice> allIndices = new ArrayList<Indice>();
@@ -186,9 +185,8 @@ public class IndiceManager {
 				PropertiesFiles.store(currentSalle.getProperties(), currentSalle.getPropertyFile(), null);
 			}
 			
-			System.out.println("size " + indicesForEnigma.size());
 		} catch(IOException ex) {
-			ex.printStackTrace();
+			LOG.log(Level.SEVERE, "Chargement des énigmes et indices impossible (salle " + currentSalle.getPseudo() + ")", ex);
 		}
 	}
 	
@@ -226,7 +224,7 @@ public class IndiceManager {
 			salleProps.setProperty(SallesProperties.INDICES_NB, "" + indiceNb);
 			PropertiesFiles.store(salleProps, currentSalle.getPropertyFile(), null);
 		} catch (IOException e) {
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Écriture des indices impossible", e);
 		}	
 	}
 
@@ -269,8 +267,7 @@ public class IndiceManager {
 			salleProps.setProperty(SallesProperties.INDICES_NB, "" + indiceNb);
 			PropertiesFiles.store(salleProps, currentSalle.getPropertyFile(), null);
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Suppression d'indices impossible", e);
 		}
 	}
 
@@ -280,8 +277,7 @@ public class IndiceManager {
 			allIndices.addAll(indicesToUpdate);
 			String filename = ResourcePaths.ROOT + currentSalle.getPseudo() + "\\indices.properties";
 			File file = new File(filename);
-			System.out.println("PATH");
-			System.out.println(file.getAbsolutePath());
+			LOG.info("Réécriture des indices : " + file.getAbsolutePath());
 			file.delete();
 			boolean newFile = file.createNewFile();
 			
@@ -298,10 +294,7 @@ public class IndiceManager {
 					indicesProps.setProperty(cpt+SON_PROP, indice.getSon()+"");
 					indicesProps.setProperty(cpt+FUNCTION_PROP, indice.getFunction()+"");
 					indicesProps.setProperty(cpt+LINK_PROP,indice.getLink()+"");
-					System.out.println(indice.getIndex());
-					System.out.println(indice.getType());
-					System.out.println(indice.getDescription());
-					System.out.println(indice.getTexte());
+					LOG.fine("Indice " + indice.getIndex() + " (" + indice.getType() + ") : " + indice.getDescription() + " | " + indice.getTexte());
 					if (Indice.TYPE_IMAGE.equals(indice.getType())) {
 						indicesProps.setProperty(cpt + IMG_PROP, indice.getImageName());
 					}
@@ -318,8 +311,7 @@ public class IndiceManager {
 				PropertiesFiles.store(indicesProps, new File(ResourcePaths.ROOT + currentSalle.getPseudo() + "\\indices.properties"), null);
 			}
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Mise à jour des indices impossible", e);
 		}
 	}
 	
@@ -343,8 +335,7 @@ public class IndiceManager {
 				reloadIndices();
 			}
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Mise à jour des énigmes impossible", e);
 		}
 	}
 	

@@ -1,5 +1,8 @@
 package fr.toulousescape.ui;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -26,6 +29,8 @@ import fr.toulousescape.util.Salle;
 import fr.toulousescape.util.SallesProperties;
 
 public class AudioOutputUI extends JDialog {
+
+	private static final Logger LOG = Logger.getLogger(AudioOutputUI.class.getName());
 
 	private static final long serialVersionUID = -2113163270768489618L;
 
@@ -100,8 +105,7 @@ public class AudioOutputUI extends JDialog {
 				try {
 					PropertiesFiles.store(properties, currentSalle.getPropertyFile(), null);
 				} catch (IOException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
+					LOG.log(Level.SEVERE, "Enregistrement de la sortie audio impossible", e1);
 				}
 				dispose();
 			}

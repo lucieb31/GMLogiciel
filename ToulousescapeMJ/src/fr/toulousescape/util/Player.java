@@ -1,5 +1,8 @@
 package fr.toulousescape.util;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -22,6 +25,8 @@ import javax.sound.sampled.UnsupportedAudioFileException;
 import javazoom.spi.mpeg.sampled.file.MpegAudioFileReader;
 
 public class Player {
+
+	private static final Logger LOG = Logger.getLogger(Player.class.getName());
 
 	private Map<String,Info> _audioOut;
 
@@ -83,21 +88,17 @@ public class Player {
 			if (line.isControlSupported(BooleanControl.Type.MUTE)) {
 //	            muteControl = (BooleanControl) line
 //	                    .getControl(BooleanControl.Type.MUTE);
-				System.out.println("MUTE");
 			}
 			if (line.isControlSupported(FloatControl.Type.VOLUME)) {
 //	            masterGainControl = (FloatControl) line
 //	                    .getControl(FloatControl.Type.MASTER_GAIN);
-				System.out.println("GAIN");
 			}
 			if (line.isControlSupported(FloatControl.Type.PAN)) {
 //	            panControl = (FloatControl) line.getControl(FloatControl.Type.PAN);
-				System.out.println("PAN");
 			}
 			if (line.isControlSupported(FloatControl.Type.SAMPLE_RATE)) {
 //	            sampleRateControl = (FloatControl) line
 //	                    .getControl(FloatControl.Type.SAMPLE_RATE);
-				System.out.println("RATE");
 
 			}
 			
@@ -120,8 +121,7 @@ public class Player {
 			_pause = false;
 			
 		} catch (UnsupportedAudioFileException | IOException | LineUnavailableException | IllegalArgumentException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
+			LOG.log(Level.SEVERE, "Lecture impossible : " + url + " (sortie " + _currentOut + ")", e1);
 		}
 	}
 	
@@ -141,7 +141,7 @@ public class Player {
 	
 	public void pause()
 	{
-		System.out.println("Pause the music");
+		LOG.fine("Pause de la musique");
 		_pause = true;
 	}
 }

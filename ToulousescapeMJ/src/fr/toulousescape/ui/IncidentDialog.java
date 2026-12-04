@@ -1,5 +1,8 @@
 package fr.toulousescape.ui;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
@@ -34,6 +37,8 @@ import javax.swing.border.EmptyBorder;
 import fr.toulousescape.util.Session;
 
 public class IncidentDialog extends JDialog {
+
+	private static final Logger LOG = Logger.getLogger(IncidentDialog.class.getName());
 
 	private JTextArea alertField;
 	private JTextField discountField;
@@ -81,7 +86,6 @@ public class IncidentDialog extends JDialog {
 				saveIncident();
 			}
 		});
-		System.out.println("Alerte: " + session.getIncident() + " discount: " + session.getDiscount());
 		add(mainPanel);
 		pack();
 		setLocationRelativeTo(null);
@@ -92,7 +96,7 @@ public class IncidentDialog extends JDialog {
 	public void saveIncident() {
 		session.setIncident(this.alertField.getText());
 		session.setDiscount(this.discountField.getText());
-		System.out.println("Alerte: " + session.getIncident() + " discount: " + session.getDiscount());
+		LOG.info("Incident enregistré : remise=" + session.getDiscount() + ", texte de " + (session.getIncident() == null ? 0 : session.getIncident().length()) + " caractères");
 		dispose();
 	}
 	

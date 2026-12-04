@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import javax.swing.BorderFactory;
@@ -109,6 +110,9 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 	private static final Logger LOG = Logger.getLogger(ChronoPanel.class.getName());
 
+	/** Dernière réponse de wstescape journalisée (pour ne pas écrire une ligne toutes les 2 s). */
+	private String lastWstescapeState = null;
+
 	public ChronoPanel(Chrono c, Session s, Salle salle, MainView parent) {
 		this.parent = parent;
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -164,8 +168,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 		
 		JLabel currentMusicLabel = new JLabel("");
 		JLabel nextMusicLabel = new JLabel("");
-		LOG.info("Musique de préambule : " + hasPreambuleMusic);
-		System.out.println("PREAMBULE : "+hasPreambuleMusic);
+		LOG.fine("Musique de préambule : " + hasPreambuleMusic);
 		if (hasPreambuleMusic) {
 			soundButton.setEnabled(false);
 			soundButton.setToolTipText("Veuillez récupérer la session avant de lancer la musique d'ambiance");
@@ -173,15 +176,13 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 				@Override
 				public void actionPerformed(ActionEvent e) {
-					System.out.println(hasPreambuleMusic + " " + isPaused);
 					String musicToPlay = salle.getPreambuleMusic();
 					preambuleMusicThread = new Thread(new Runnable() {
 						
 						@Override
 						public void run() {
 							//threadsList.add(preambuleMusicThread);
-							LOG.info("Preambule have been started");
-							System.out.println("PLAY!!! " + musicToPlay);
+							LOG.info("Musique de préambule lancée : " + musicToPlay);
 							player.play(salle.getPseudo() + "\\" + musicToPlay);
 							
 							String nextMusicToPlay = salle.getAmbianceMusique().split(";")[musicNumber];
@@ -219,7 +220,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 				
 				session.setDate(new Date());
-				System.out.println("ambiance music: " + hasAmbianceMusic + " paused " + isPaused);
+				LOG.fine("Musique d'ambiance : " + hasAmbianceMusic + ", reprise après pause : " + isPaused);
 				if (hasAmbianceMusic && !isPaused)
 				{
 
@@ -240,8 +241,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 						@Override
 						public void run() {
 							threadsList.add(currentMusicThread);
-							System.out.println("PLAY!!! ambiance musique " + musicToPlay);
-							LOG.info("Start ambiance music " + musicToPlay);
+							LOG.info("Musique d'ambiance lancée : " + musicToPlay);
 							player.play(salle.getPseudo() + "\\" + musicToPlay);
 						}
 					});
@@ -255,8 +255,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 						@Override
 						public void run() {
-							System.out.println("PLAY!!! " + musicToPlay);
-							LOG.info("Start begin music " + musicToPlay);
+							LOG.info("Musique de lancement lancée : " + musicToPlay);
 							player.play(salle.getPseudo() + "\\" + musicToPlay);
 						}
 					}).start();
@@ -367,7 +366,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 							nextMusicButton.setToolTipText(nextMusicToPlay);
 							nextMusicLabel.setText("Prochaine Musique : " + nextMusicToPlay);
 						}
-						System.out.println("PLAY!!! " + musicToPlay);
+						LOG.info("Musique suivante lancée : " + musicToPlay);
 						player.play(salle.getPseudo() + "\\" + musicToPlay);
 					}
 				});
@@ -383,7 +382,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				System.out.println("Musique to play " + musicNumber);
+				LOG.fine("Rafraîchir la musique, numéro " + musicNumber);
 				if ((musicNumber - 1) < salle.getAmbianceMusique().split(";").length) {
 					String musicToPlay = salle.getAmbianceMusique().split(";")[musicNumber - 1];
 					player.stop();
@@ -395,7 +394,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 						@Override
 						public void run() {
 							threadsList.add(currentMusicThread);
-							System.out.println("PLAY!!! " + musicToPlay);
+							LOG.info("Musique relancée : " + musicToPlay);
 							player.play(salle.getPseudo() + "\\" + musicToPlay);
 						}
 					});
@@ -469,7 +468,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				System.out.println(txtField.getText());
+				LOG.fine("Durée du chrono saisie : " + txtField.getText());
 				chrono.setTime(Integer.valueOf(txtField.getText()));
 			}
 		});
@@ -596,12 +595,12 @@ public class ChronoPanel extends JPanel implements TimerListener {
 					new Thread(new Runnable() {
 						@Override
 						public void run() {
-							System.out.println("PLAY !!! " + elementMusic);
+							LOG.info("Musique d'élément lancée à " + Chrono.formatTime(value) + " : " + elementMusic);
 							// player.stop();
 							try {
 								Thread.sleep(100L);
 							} catch (InterruptedException e) {
-								e.printStackTrace();
+								LOG.log(Level.FINE, "Attente avant la musique d'élément interrompue", e);
 							}
 							player.play(salle.getPseudo() + "\\" + elementMusic);
 						}
@@ -616,12 +615,12 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 				@Override
 				public void run() {
-					System.out.println("PLAY 0 !!! " + finalMusic);
+					LOG.info("Chrono à 0 : musique de fin lancée : " + finalMusic);
 					player.stop();
 					try {
 						Thread.sleep(100L);
 					} catch (InterruptedException e) {
-						e.printStackTrace();
+						LOG.log(Level.FINE, "Attente avant la musique de fin interrompue", e);
 					}
 					player.play(salle.getPseudo() + "\\" + finalMusic);
 				}
@@ -634,17 +633,19 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 	public void getSessionFromWebsite() {
 
-	LOG.info("Get session from website");
+	long startMs = System.currentTimeMillis();
 	  try {
 		LoadConfig config = new LoadConfig();
 		String room = config.getSelectedSalle();
-		System.out.println("Salle : "+room);
+		LOG.fine("wstescape : appel pour la salle " + room);
 		URL url = new URL("https://www.toulousescape.fr/process/wstescape?room="+room);
 		HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 		conn.setRequestMethod("GET");
 		conn.setRequestProperty("Accept", "application/json");
 
 		if (conn.getResponseCode() != 200) {
+			logWstescape(Level.WARNING, "wstescape : erreur HTTP " + conn.getResponseCode(),
+					" (" + (System.currentTimeMillis() - startMs) + " ms)", null);
 			throw new RuntimeException("Failed : HTTP error code : "
 					+ conn.getResponseCode());
 		}
@@ -654,12 +655,12 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 		String output;
 		String all ="";
-		System.out.println("Output from Server .... \n");
 		while ((output = br.readLine()) != null) {
 			all += output;
 		}
-		System.out.println(all);
-		
+		LOG.fine("wstescape : HTTP 200 en " + (System.currentTimeMillis() - startMs) + " ms, "
+				+ all.length() + " caractères");
+
 		JSONObject jsonAll = new JSONObject(all);
 		
 		if (all.trim().equals("nosession")) {
@@ -684,18 +685,14 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			String amount = jsonAll.getString("amount");
 			String payment_type = jsonAll.getString("payment_type");
 			
-			LOG.info("Session " + session + " synchronisée, infos :");
-			LOG.info(firstname + " " + lastname);
-			LOG.info("Phone " + phone);
-			LOG.info("Players " + players);
-			LOG.info("Running " + running);
-			LOG.info("Price category " + price_category);
-			LOG.info("Special " + special);
-			LOG.info("Comment " + comment);
-			LOG.info("ANCV " + ancv);
-			LOG.info("Amount " + amount);
-			LOG.info("Payment type " + payment_type);
-			
+			// RGPD : ni nom, ni commentaire ; téléphone masqué
+			boolean unpaidForLog = (!"0".equals(amount) && ("null".equals(payment_type) || "".equals(payment_type)));
+			logWstescape(Level.INFO, "wstescape : session " + session
+					+ " | running=" + running + " | joueurs=" + players
+					+ " | catégorie=" + price_category + " | spécial=" + special
+					+ " | ANCV=" + ancv + " | montant=" + amount + " | paiement=" + payment_type
+					+ " | non payée=" + unpaidForLog + " | tél=" + maskPhone(phone), "", null);
+
 			sessionMap.put("firstname", firstname);
 			sessionMap.put("lastname", lastname);
 			sessionMap.put("phone", phone);
@@ -711,7 +708,6 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			this.players = Integer.parseInt(players);
 			
 			boolean unpaid = (!"0".equals(amount) && ("null".equals(payment_type) || "".equals(payment_type)));
-			LOG.info("Unpaid ? " + unpaid);
 			
 			if (unpaid) {
 				sessionMap.put("unpaid", "1");				
@@ -766,29 +762,53 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 	  } catch (MalformedURLException e) {
 
-		e.printStackTrace();
+		logWstescape(Level.SEVERE, "wstescape : URL invalide", "", e);
 
 	  } catch (IOException e) {
 
-		e.printStackTrace();
+		logWstescape(Level.WARNING, "wstescape : échec de l'appel",
+				" après " + (System.currentTimeMillis() - startMs) + " ms", e);
 
 	  } catch (JSONException e) {
-		// TODO Auto-generated catch block
-		e.printStackTrace();
+		// Cas connu : la réponse "nosession" n'est pas du JSON (bug 1.4)
+		logWstescape(Level.WARNING, "wstescape : réponse illisible (pas de session synchronisée ?)", "", e);
 	}
 
+	}
+
+	/**
+	 * Journalise une réponse de wstescape. Le polling appelle le site toutes les 2 s :
+	 * on n'écrit au niveau demandé que si la réponse change, sinon en FINE.
+	 * detail (durée…) est écrit mais n'entre pas dans la comparaison.
+	 */
+	private void logWstescape(Level level, String state, String detail, Throwable e) {
+		String key = state + (e == null ? "" : " " + e);
+		if (!key.equals(lastWstescapeState)) {
+			lastWstescapeState = key;
+			LOG.log(level, state + detail, e);
+		} else {
+			LOG.log(Level.FINE, state + detail + " (inchangé)");
+		}
+	}
+
+	/** Téléphone masqué pour les logs (RGPD) : 06******78. */
+	static String maskPhone(String phone) {
+		if (phone == null || phone.length() < 4) {
+			return "****";
+		}
+		return phone.substring(0, 2) + "*".repeat(phone.length() - 4) + phone.substring(phone.length() - 2);
 	}
 
 	private void scheduleAutoStartTimer() {
 		autoStartTimerRunning = true;
+		LOG.info("Polling de la session lancé (toutes les 2 s)");
 
 		autoStartTimer = new Timer();
 
 		TimerTask task = new TimerTask() {
-			
+
 			@Override
 			public void run() {
-				System.out.println("Getting info");
 				getSessionFromWebsite();
 				
 			}
@@ -815,8 +835,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 	}
 
 	private void interruptPreambuleMusic() {
-		LOG.info("Stop preambule");
-		System.out.println("Interruption de "+preambuleMusicThread);
+		LOG.info("Arrêt de la musique de préambule");
 		player.stop();
 		preambuleMusicThread.interrupt();
 	}

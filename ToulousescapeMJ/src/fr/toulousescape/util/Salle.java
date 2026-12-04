@@ -1,5 +1,8 @@
 package fr.toulousescape.util;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -13,6 +16,8 @@ import java.util.Properties;
  *
  */
 public class Salle {
+
+	private static final Logger LOG = Logger.getLogger(Salle.class.getName());
 
 	private String name;
 	
@@ -60,7 +65,7 @@ public class Salle {
 			propertyFile = new File(ResourcePaths.ROOT + pseudo+".properties");
 			propertyFile.createNewFile();
 		} catch (IOException e) {
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Création du fichier de la salle impossible : " + propertyFile, e);
 		}
 	}
 	
@@ -131,7 +136,7 @@ public class Salle {
 	}
 
 	public void computePropFile() {
-		System.out.println("COMPUTE PROP FILE");
+		LOG.info("Enregistrement de la configuration de la salle " + pseudo);
 		try {
 			props.setProperty(SallesProperties.NAME, name);
 			props.setProperty(SallesProperties.NB_ECRAN, ""+nbEcran);
@@ -143,7 +148,6 @@ public class Salle {
 				}
 			}
 			props.setProperty(SallesProperties.MUSIC_END, finalMusic);
-			System.out.println("PROPERTIES : "+SallesProperties.MUSIC_TO_PLAY_BEFORE+" : "+preambuleMusic);
 			props.setProperty(SallesProperties.MUSIC_TO_PLAY_BEFORE, preambuleMusic);
 			props.setProperty(SallesProperties.MUSIC_TO_PLAY, ambianceMusic);
 			props.setProperty(SallesProperties.MUSIC_BEGIN, beginMusic.get(0));
@@ -153,7 +157,7 @@ public class Salle {
 			props.setProperty(SallesProperties.MUSIC_ELEMENTS, elementsMusic);
 			PropertiesFiles.store(props, propertyFile, "Create salle");
 		} catch (IOException e) {
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "Enregistrement de la salle impossible : " + propertyFile, e);
 		}
 	}
 	

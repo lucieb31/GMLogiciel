@@ -1,5 +1,8 @@
 package fr.toulousescape.ui;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -48,6 +51,8 @@ import fr.toulousescape.util.listeners.IndiceListener;
 import fr.toulousescape.util.listeners.TimerListener;
 
 public class IndicesPanel extends JPanel implements EnigmeListener, TimerListener {
+
+	private static final Logger LOG = Logger.getLogger(IndicesPanel.class.getName());
 
 	private static final long serialVersionUID = -8515748419839056660L;
 
@@ -230,7 +235,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 					session.setIndiceCount(session.getIndiceCount() - 1);
 					session.removeLastIndice();
 				}
-				System.out.println(session.getIndiceCount());
+				LOG.fine("Nombre d'indices comptés : " + session.getIndiceCount());
 				
 			}
 		});
@@ -502,7 +507,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 
 						@Override
 						public void run() {
-							System.out.println("PLAY indice!!! " + musicToPlay);
+							LOG.info("Interaction : musique lancée : " + musicToPlay);
 							musicPlayer.play(roomPseudo +"\\" + musicToPlay);
 						}
 					}).start();
@@ -523,7 +528,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 	}
 
 	private void callWebService(String function) {
-		System.out.println("APPEL DU WEBSERVICE DES MODULES");
+		long startMs = System.currentTimeMillis();
 		try {
 			URL url;
 //			url = new URL("https://www.toulousescape.fr/process/wsmod");
@@ -532,7 +537,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 			conn.setRequestMethod("POST");
 			Map<String, String> postParams = new LinkedHashMap<>();
 			postParams.put("function", function);
-			System.out.println("FONCTION : "+function);
+			LOG.info("wsmod : appel de la fonction " + function + " (" + url + ")");
 
 			byte[] postDataBytes = generatePostData(postParams);
 
@@ -543,26 +548,25 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 
 	        
 	        if (conn.getResponseCode() != 200) {
+				LOG.severe("wsmod : erreur HTTP " + conn.getResponseCode()
+						+ " (" + (System.currentTimeMillis() - startMs) + " ms)");
 				throw new RuntimeException("Failed : HTTP error code : "
 						+ conn.getResponseCode());
 			}
-	        
-	        System.out.println("FIN APPEL : "+conn.getResponseCode());
+
 	        BufferedReader br = new BufferedReader(new InputStreamReader(
 					(conn.getInputStream())));
 
 			String output;
 			String all ="";
-			System.out.println("Output from Server .... \n");
 			while ((output = br.readLine()) != null) {
 				all += output;
 			}
-			System.out.println(all);
+			LOG.info("wsmod : HTTP 200 en " + (System.currentTimeMillis() - startMs) + " ms, réponse : " + all);
 		} catch (MalformedURLException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "wsmod : URL invalide", e);
 		} catch (IOException e) {
-			e.printStackTrace();
+			LOG.log(Level.SEVERE, "wsmod : échec de l'appel de la fonction " + function, e);
 		}
 		
 	}
@@ -695,7 +699,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
             } 
             catch (UnsupportedEncodingException e) 
             {
-                e.printStackTrace();
+                LOG.log(Level.SEVERE, "Encodage UTF-8 indisponible", e);
             }
         }
         byte[] postDataBytes = null;
@@ -705,7 +709,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
         } 
         catch (UnsupportedEncodingException e) 
         {
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Encodage UTF-8 indisponible", e);
         }
         return postDataBytes;
     }

@@ -15,6 +15,7 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import javax.swing.BoxLayout;
@@ -230,8 +231,12 @@ public class PaymentDialog extends JDialog {
 				postParams.put("esp", ""+espF.getText());
 				postParams.put("unpaid", ""+sessionMap.get("unpaid"));
 				postParams.put("price_category", ""+sessionMap.get("price_category"));
-				System.out.println("ESPECES : "+espF.getText());
-				System.out.println("CB : "+cbF.getText());
+				long startMs = System.currentTimeMillis();
+				LOG.info("wsupdate : envoi session " + sessionMap.get("id")
+						+ " | joueurs " + sessionMap.get("players") + " -> " + (playersBox.getSelectedIndex() + 2)
+						+ " | remise=" + postParams.get("discount") + " | facture=" + postParams.get("invoice")
+						+ " | ANCV=" + ancvF.getText() + " | CB=" + cbF.getText() + " | chèque=" + chF.getText()
+						+ " | espèces=" + espF.getText() + " | non payée=" + sessionMap.get("unpaid"));
 				byte[] postDataBytes = generatePostData(postParams);
 		        
 			    conn.setRequestProperty("Content-Length", String.valueOf(postDataBytes.length));
@@ -241,6 +246,8 @@ public class PaymentDialog extends JDialog {
 		        
 
 				if (conn.getResponseCode() != 200) {
+					LOG.severe("wsupdate : erreur HTTP " + conn.getResponseCode()
+							+ " (" + (System.currentTimeMillis() - startMs) + " ms)");
 					throw new RuntimeException("Failed : HTTP error code : "
 							+ conn.getResponseCode());
 				}
@@ -250,21 +257,23 @@ public class PaymentDialog extends JDialog {
 
 				String output;
 				String all ="";
-				System.out.println("Output from Server .... \n");
 				while ((output = br.readLine()) != null) {
 					all += output;
 				}
 				dispose();
-				System.out.println(all);
+				LOG.info("wsupdate : HTTP 200 en " + (System.currentTimeMillis() - startMs) + " ms, "
+						+ all.length() + " caractères");
 			  } catch (MalformedURLException e) {
 
-				e.printStackTrace();
+				LOG.log(Level.SEVERE, "wsupdate : URL invalide", e);
 
 			  } catch (IOException e) {
 
-				e.printStackTrace();
+				LOG.log(Level.SEVERE, "wsupdate : échec de l'envoi du paiement", e);
 
 			  }
+		} else {
+			LOG.info("wsupdate : pas d'envoi, session 0 (hors ligne)");
 		}
 	}
 	
@@ -283,7 +292,7 @@ public class PaymentDialog extends JDialog {
             } 
             catch (UnsupportedEncodingException e) 
             {
-                e.printStackTrace();
+                LOG.log(Level.SEVERE, "Encodage UTF-8 indisponible", e);
             }
         }
         byte[] postDataBytes = null;
@@ -293,7 +302,7 @@ public class PaymentDialog extends JDialog {
         } 
         catch (UnsupportedEncodingException e) 
         {
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Encodage UTF-8 indisponible", e);
         }
         return postDataBytes;
     }

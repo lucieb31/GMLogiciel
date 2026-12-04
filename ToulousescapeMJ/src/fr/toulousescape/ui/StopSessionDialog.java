@@ -1,5 +1,8 @@
 package fr.toulousescape.ui;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
@@ -31,6 +34,8 @@ import javax.swing.JTextField;
 import fr.toulousescape.util.Session;
 
 public class StopSessionDialog extends JDialog {
+
+	private static final Logger LOG = Logger.getLogger(StopSessionDialog.class.getName());
 
 	private Session finishedSession;
 	private JTextField bonusField;
@@ -242,6 +247,12 @@ public class StopSessionDialog extends JDialog {
 				postParams.put("alert", finishedSession.getIncident());
 				postParams.put("discount", finishedSession.getDiscount());
 				postParams.put("comment", commentField.getText());
+				// RGPD : pas de commentaire ni de déroulé dans les logs
+				long startMs = System.currentTimeMillis();
+				LOG.info("wsend : envoi session " + finishedSession.getId() + " | salle " + room
+						+ " | victoire=" + postParams.get("victory") + " | temps restant=" + timeField.getText()
+						+ " | indices=" + realIndicesField.getText() + " | bonus=" + bonusField.getText()
+						+ " | remise=" + finishedSession.getDiscount());
 				byte[] postDataBytes = generatePostData(postParams);
 		        
 			    conn.setRequestProperty("Content-Length", String.valueOf(postDataBytes.length));
@@ -251,6 +262,8 @@ public class StopSessionDialog extends JDialog {
 		        
 
 				if (conn.getResponseCode() != 200) {
+					LOG.severe("wsend : erreur HTTP " + conn.getResponseCode()
+							+ " (" + (System.currentTimeMillis() - startMs) + " ms)");
 					throw new RuntimeException("Failed : HTTP error code : "
 							+ conn.getResponseCode());
 				}
@@ -260,20 +273,22 @@ public class StopSessionDialog extends JDialog {
 
 				String output;
 				String all ="";
-				System.out.println("Output from Server .... \n");
 				while ((output = br.readLine()) != null) {
 					all += output;
 				}
-				System.out.println(all);
+				LOG.info("wsend : HTTP 200 en " + (System.currentTimeMillis() - startMs) + " ms, "
+						+ all.length() + " caractères");
 			  } catch (MalformedURLException e) {
 
-				e.printStackTrace();
+				LOG.log(Level.SEVERE, "wsend : URL invalide", e);
 
 			  } catch (IOException e) {
 
-				e.printStackTrace();
+				LOG.log(Level.SEVERE, "wsend : échec de l'envoi des résultats", e);
 
 			  }
+		} else {
+			LOG.info("wsend : pas d'envoi, session 0 (hors ligne)");
 		}
 	}
 	
@@ -292,7 +307,7 @@ public class StopSessionDialog extends JDialog {
             } 
             catch (UnsupportedEncodingException e) 
             {
-                e.printStackTrace();
+                LOG.log(Level.SEVERE, "Encodage UTF-8 indisponible", e);
             }
         }
         byte[] postDataBytes = null;
@@ -302,7 +317,7 @@ public class StopSessionDialog extends JDialog {
         } 
         catch (UnsupportedEncodingException e) 
         {
-            e.printStackTrace();
+            LOG.log(Level.SEVERE, "Encodage UTF-8 indisponible", e);
         }
         return postDataBytes;
     }

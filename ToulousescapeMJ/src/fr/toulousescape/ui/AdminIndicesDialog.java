@@ -1,5 +1,8 @@
 package fr.toulousescape.ui;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import fr.toulousescape.util.ResourcePaths;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -31,6 +34,8 @@ import fr.toulousescape.util.Indice;
 import fr.toulousescape.util.IndiceManager;
 
 public class AdminIndicesDialog extends JDialog {
+
+	private static final Logger LOG = Logger.getLogger(AdminIndicesDialog.class.getName());
 
 	private static final long serialVersionUID = 7477968157995604129L;
 	private boolean creationMode = false;
@@ -281,7 +286,7 @@ public class AdminIndicesDialog extends JDialog {
 		if (creationMode) {
 			// Creation mode
 			//	public Indice(int id, String description, String image, String texte, String son, String type, String color, String index, String function, boolean music) {
-			System.out.println("ENIGME ID : "+selectedEnigme.getId());
+			LOG.fine("Création d'un indice pour l'énigme " + selectedEnigme.getId());
 			Indice newI = new Indice(idInFile, nameField.getText(), img,text, snd, type, color, idxToSet, function, music,selectedEnigme.getId());
 			indiceList.add(newI);
 		} else {
@@ -419,8 +424,7 @@ public class AdminIndicesDialog extends JDialog {
 				Files.copy(file.toPath(), new File(destinationPath).toPath(), StandardCopyOption.REPLACE_EXISTING);
 				  fileName.setText(file.getName());
 			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+				LOG.log(Level.SEVERE, "Copie du fichier de l'indice impossible", e);
 			}
 	        
 	      
