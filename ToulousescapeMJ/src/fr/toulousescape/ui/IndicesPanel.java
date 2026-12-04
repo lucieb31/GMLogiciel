@@ -192,6 +192,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Indice libre saisi : " + txtField.getText() + chronoInfo());
 				indiceThread = null;
 				currentIndice = new Indice(0,null, null, txtField.getText(), null, Indice.TYPE_TEXTE, null, null, null, false,-1);
 				indiceLabel.setText(txtField.getText());
@@ -231,6 +232,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Ne pas compter l'indice : " + (countCheckBox.isSelected() ? "coché" : "décoché") + chronoInfo());
 				if (countCheckBox.isSelected()) {
 					session.setIndiceCount(session.getIndiceCount() - 1);
 					session.removeLastIndice();
@@ -253,6 +255,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Indice fermé sur les écrans" + chronoInfo());
 				closeButton.setEnabled(false);
 				showIndice.setEnabled(false);
 				showSilentIndice.setEnabled(false);
@@ -300,6 +303,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Bip" + chronoInfo());
 				new Thread(new Runnable() {
 
 					@Override
@@ -318,6 +322,7 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Alarme" + chronoInfo());
 				indicePlayer.play("tools\\alarm.mp3");
 			}
 		});
@@ -468,6 +473,8 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 	}
 
 	protected void validateIndice(Indice indice, boolean interaction) {
+		LOG.info((interaction ? "Interaction déclenchée " : "Indice sélectionné ") + indice.getId()
+				+ " (" + indice.getType() + ") : " + indice.getDescription() + chronoInfo());
 		indiceLabel.setText(indice.getTexte());
 		if (Indice.TYPE_IMAGE.equals(indice.getType())) {
 			indiceLabel.setText("");
@@ -571,6 +578,11 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 		
 	}
 
+	/** Temps affiché au chrono, pour les logs. */
+	private String chronoInfo() {
+		return " (chrono " + Chrono.formatTime(time) + ")";
+	}
+
 	@Override
 	public void timeChanged(int currentTime) {
 		this.time = currentTime;
@@ -614,6 +626,9 @@ public class IndicesPanel extends JPanel implements EnigmeListener, TimerListene
 		
 		
 		String indiceTxt = currentIndice.getTexte();
+		LOG.info("Indice affiché sur les écrans" + (silent ? " sans bip" : "") + " : " + currentIndice.getId()
+				+ " (" + currentIndice.getType() + ") " + (indiceTxt != null ? indiceTxt : currentIndice.getImageName())
+				+ " | indices comptés : " + session.getIndiceCount() + chronoInfo());
 		if (indiceTxt != null) {
 			String toAdd = Chrono.formatTime(time) + " "+ currentIndice.getTexte();
 			session.addIndice(toAdd);

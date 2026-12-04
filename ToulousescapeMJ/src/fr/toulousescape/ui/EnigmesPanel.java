@@ -1,5 +1,7 @@
 package fr.toulousescape.ui;
 
+import java.util.logging.Logger;
+
 import java.awt.FlowLayout;
 import java.awt.Graphics2D;
 import java.awt.Image;
@@ -24,6 +26,8 @@ import fr.toulousescape.util.Session;
 import fr.toulousescape.util.listeners.EnigmeListener;
 
 public class EnigmesPanel extends JPanel {
+
+	private static final Logger LOG = Logger.getLogger(EnigmesPanel.class.getName());
 
 	private static final long serialVersionUID = -8515748419839056660L;
 
@@ -81,6 +85,7 @@ public class EnigmesPanel extends JPanel {
 	protected void showIndices(int index) {
 		Enigme chosen = manager.getEnigmeByIndex(index);
 		if (chosen != null) {
+			LOG.info("Énigme choisie : " + chosen.getName() + " (" + (chosen.getIndices() == null ? 0 : chosen.getIndices().size()) + " indices)");
 			fireShowIndices(chosen.getIndices());			
 		}
 	}

@@ -1,5 +1,7 @@
 package fr.toulousescape.util;
 
+import java.util.logging.Logger;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
@@ -8,6 +10,8 @@ import java.util.TimerTask;
 import fr.toulousescape.util.listeners.TimerListener;
 
 public class Chrono {
+
+	private static final Logger LOG = Logger.getLogger(Chrono.class.getName());
 	
 	private int finalTime = 3600;
 	
@@ -40,11 +44,13 @@ public class Chrono {
 				currentTime--;
 				fireTimeChanged(currentTime);
 				if (currentTime == 0) {
+					LOG.info("Chrono à 0");
 					timer.cancel();
 				}
 			}
 		};
 		
+		LOG.info("Chrono démarré à " + formatTime(currentTime));
 		timer.schedule(task, 1000, 1000);
 	}
 	
@@ -68,20 +74,24 @@ public class Chrono {
 
 	public void setTime(int time) {
 		finalTime = time * 60;
+		LOG.info("Durée du chrono : " + formatTime(finalTime));
 		fireTimeChanged(finalTime);
 	}
 
 	public void pause() {
+		LOG.info("Chrono en pause à " + formatTime(currentTime));
 		timer.cancel();
 	}
 
 	public void stop() {
+		LOG.info("Chrono arrêté à " + formatTime(currentTime));
 		timer.cancel();
 		currentTime = 0;
 		fireTimeChanged(finalTime);
 	}
 
 	public void removeTime(Integer valueOf) {
+		LOG.info("Chrono : -" + valueOf + " min");
 		if (currentTime != 0)
 		{
 			currentTime -= (valueOf * 60);
@@ -96,6 +106,7 @@ public class Chrono {
 	
 	public void addTime(Integer value)
 	{
+		LOG.info("Chrono : +" + value + " min");
 		if (currentTime != 0)
 		{
 			currentTime += (value * 60);

@@ -67,13 +67,13 @@ Légende : 🔴 critique · 🟠 important · 🟡 confort · 🌐 touche aux we
 
   **C. HTTP** 🌐🟠 : à faire avec 0.4 (voir cette tâche).
 
-- [ ] **0.3** 🔴 Des logs exploitables pour débugger, **à faire juste après 0.2**. Aujourd'hui, en cas de problème en salle, on ne sait pas d'où il vient : les erreurs partent dans la console (56 `System.out`, 35 `printStackTrace`), invisible avec le JAR, et seules quelques classes reçoivent le logger `"MyLog"`.
+- [x] **0.3** 🔴 (2026-12-04, commits A, B et C ; export zip reporté, voir 6.7) ⚠️ Reste à faire dans l'interface : un tour complet en « Session hors ligne », Stop compris, puis relire le log. Des logs exploitables pour débugger, **à faire juste après 0.2**. Aujourd'hui, en cas de problème en salle, on ne sait pas d'où il vient : les erreurs partent dans la console (56 `System.out`, 35 `printStackTrace`), invisible avec le JAR, et seules quelques classes reçoivent le logger `"MyLog"`.
 
   **Fichiers de log** :
   - les écrire dans un dossier dédié, `ResourcePaths.ROOT + "logs/"` (aujourd'hui, ils sont à la racine de `resources/`, avec des `.lck` qui traînent) ;
   - un fichier par lancement, `LogicielGM_yyyy-MM-dd_HH-mm-ss.log`, en UTF-8, avec une taille maximale par fichier (par exemple 10 Mo, rotation au-delà) ;
   - **au démarrage, supprimer les fichiers de plus de 14 jours** (durée réglable, par exemple `log.retention.days` dans `config.properties`) ;
-  - dans le menu Configuration, ajouter « Ouvrir le dossier des logs » (`Desktop.open`), pour les récupérer facilement. En option : « Exporter les logs », qui crée un zip des 14 derniers jours.
+  - dans le menu Configuration, ajouter « Ouvrir le dossier des logs » (`Desktop.open`), pour les récupérer facilement. L'option « Exporter les logs » est reportée (6.7).
 
   **Logger commun** :
   - une seule configuration, faite dans `Main` au tout début du lancement. Chaque classe utilise `Logger.getLogger(MaClasse.class.getName())`, sans plus passer le logger de main en main. On remplace ou on supprime `ToulousescapeLogger` ;
@@ -127,6 +127,8 @@ Le code suffit à expliquer ces symptômes, et une partie matérielle (sorties H
 
 - [ ] **A1** 🔴 Diagnostic audio, **à faire avec 0.3 ou juste après**, pour collecter des logs en salle pendant le reste du travail.
   - S'appuyer sur le logger de 0.3. Pour chaque lecture, arrêt ou erreur, journaliser le fichier, la sortie audio, le nombre de lignes ouvertes et l'exception complète.
+    Déjà fait en 0.3 : lecture (fichier, sortie), fin de lecture (durée), arrêt (nombre de lignes), erreur avec exception, et au démarrage, la sortie configurée et la liste des sorties disponibles.
+  - Constaté pendant 0.3 (poste de développement, salle TP) : la sortie configurée, « Haut-parleurs (Realtek High Definition Audio) », n'est pas dans la liste des sorties disponibles. `Player.play` passe alors `null` à `AudioSystem.getMixer`. À détecter et signaler au MJ (lien avec A5).
   - Afficher une alerte visible pour le MJ (« ⚠ son non joué ») avec un bouton Réessayer.
 - [ ] **A2** 🔴 Réécrire `Player` ([Player.java](src/fr/toulousescape/util/Player.java)) :
   - un objet par lecture, avec un drapeau d'arrêt vérifié dans la boucle de lecture ;
@@ -320,6 +322,7 @@ Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'u
   Vérification : `javap -v` sur une classe du JAR donne la version majeure 69, et le JAR démarre sur chaque poste (en « Session hors ligne » tant que 0.4 et 0.5 ne sont pas faites).
 - [ ] **6.5** 🌐🟡 Activer `wsmod` en prod (aujourd'hui sur `localhost`), une fois l'URL configurable (0.4).
 - [ ] **6.6** 🟡 Vérifier avec le développeur du site que les webservices exigent une authentification (actuellement `wstescape` renvoie le nom et le téléphone du client sans jeton).
+- [ ] **6.7** 🟡 Export et remontée des logs (reporté de 0.3). Fonctionnement à définir : il s'agit de prévoir plus qu'un simple zip des 14 derniers jours.
 
 ---
 
@@ -336,4 +339,7 @@ Objectif : moderniser l'interface MJ et **distinguer visuellement les salles d'u
 | 2026-12-02 | 5.1 | (aucun code) | Maquette E validée. |
 | 2026-12-02 | 0.2 A | 0d41a53 | `util/PropertiesFiles` : toutes les lectures et écritures de `.properties` en UTF-8, et conversion à la première lecture d'un fichier Cp1252 (original gardé en `.cp1252.bak`, conversion journalisée). Testé sur une copie des 11 `.properties` de TP et RT : contenu identique à une lecture de référence, `.bak` identique à l'original, deuxième lecture sans effet, fichiers déjà en UTF-8 non modifiés. Donnée abîmée trouvée dans l'original : l'indice 130 de TP contient « Ã§a » (à corriger à la main). |
 | 2026-12-02 | 0.2 B | 6dd4596 | 16 sources converties de Cp1252 en UTF-8, en gardant le CRLF (aller-retour sans perte). Les classes compilées en UTF-8 sont identiques à l'octet près à celles compilées avant en Cp1252. `settings.json`, `build-jar.bat` et CLAUDE.md passés en UTF-8. Vérification dans l'interface encore à faire. |
-| 2026-12-04 | 0.2 (vérification) | (ce commit) | Accents vérifiés sans lancer le logiciel ni appeler le site : un programme de test (hors dépôt) construit `EnigmesPanel`, `IndicesPanel` et `RoomPanel` sur une copie des données TP et RT, puis les dessine en PNG. Accents corrects dans la fenêtre MJ et sur l'écran de la salle. Conversion automatique de `RT/indices.properties` (Cp1252) confirmée sur la copie. Indice 130 de TP corrigé à la main dans `resources/TP/indices.properties` (« Ã§a » → « ça », fichier hors git). Non testé : JAR sur un poste en Java 17. |
+| 2026-12-04 | 0.2 (vérification) | 3b03142 | Accents vérifiés sans lancer le logiciel ni appeler le site : un programme de test (hors dépôt) construit `EnigmesPanel`, `IndicesPanel` et `RoomPanel` sur une copie des données TP et RT, puis les dessine en PNG. Accents corrects dans la fenêtre MJ et sur l'écran de la salle. Conversion automatique de `RT/indices.properties` (Cp1252) confirmée sur la copie. Indice 130 de TP corrigé à la main dans `resources/TP/indices.properties` (« Ã§a » → « ça », fichier hors git). Non testé : JAR sur un poste en Java 17. |
+| 2026-12-04 | 0.3 A | 3602c49 | `util/LogSetup` : logs dans `<racine>/logs/`, un fichier par lancement en UTF-8 (10 Mo × 5), `log.level` et `log.retention.days` dans `config.properties`, anciens logs de la racine déplacés, rétention 14 jours, exceptions non attrapées journalisées. `util/Version` = 32 (202612). Un logger par classe. Testé sur une copie de racine : faux logs anciens supprimés, `.lck` orphelins supprimés, exceptions d'un thread, d'un `Timer` et du thread Swing journalisées, niveau FINE pris en compte. |
+| 2026-12-04 | 0.3 B | f7ede64 | Tous les `System.out` et `printStackTrace` remplacés. RGPD : plus de nom, de commentaire ni de réponse brute du site ; téléphone masqué. 🌐 Logs HTTP (validés avant modification) sur `wstescape`, `wsend`, `wsupdate` et `wsmod` : envoi, code, durée, taille, sans changer la logique des appels. Le polling n'écrit qu'aux changements. Non testés contre un serveur : à vérifier avec le faux serveur (0.5). |
+| 2026-12-04 | 0.3 C | (ce commit) | Journal des actions du MJ avec le temps du chrono (Start, Pause, Stop, durée, pénalité, musiques, énigme, indice affiché ou fermé, Bip, Alarme, menus), du chrono, de l'audio (lecture, fin, arrêt) et des écritures de `.properties`. Démarrage : salle, énigmes et indices, sorties audio, écrans. Menu « Ouvrir le dossier des logs ». Tour simulé sans interface sur une copie de TP : journal conforme. Constat pour A1 : la sortie audio configurée pour TP n'existe pas sur le poste de développement. Tour complet dans l'interface encore à faire. Export zip reporté (6.7). |

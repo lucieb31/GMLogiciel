@@ -15,6 +15,10 @@ import fr.toulousescape.util.LogSetup;
 import fr.toulousescape.util.Salle;
 import fr.toulousescape.util.SallesProperties;
 import fr.toulousescape.util.Session;
+import java.awt.DisplayMode;
+import java.awt.GraphicsDevice;
+import java.awt.GraphicsEnvironment;
+import java.awt.HeadlessException;
 import java.util.Properties;
 import java.util.logging.Logger;
 
@@ -63,6 +67,7 @@ public class Main {
 
 		IndiceManager manager = new IndiceManager(salle);
 		manager.loadIndices();
+		logEnvironment(salle, manager);
 
 		EnigmesPanel enigmePanel = new EnigmesPanel(manager, session, salle);
 		IndicesPanel indicePanel = new IndicesPanel(manager, session, salle);
@@ -86,6 +91,26 @@ public class Main {
 			new RoomView("Ecran 1", panel1, resolution);
 			resolution = Integer.parseInt(p.getProperty(SallesProperties.ECRAN_RESOLUTION + ".2"));
 			new RoomView("Ecran 2", panel2, resolution);
+		}
+	}
+
+	/** Informations de démarrage utiles pour comprendre un problème en salle. */
+	private static void logEnvironment(Salle salle, IndiceManager manager) {
+		Properties p = salle.getProperties();
+		LOG.info("Salle " + salle.getPseudo() + " : " + manager.getAllEnigmes().size() + " énigmes, "
+				+ manager.getAllIndices().size() + " indices, " + manager.getAllInteractions().size() + " interactions");
+		LOG.info("Sortie audio configurée : " + p.getProperty(SallesProperties.MUSIC_OUTPUT)
+				+ " | sorties disponibles : " + salle.getMusicPlayer().getOutNames());
+		LOG.info("Écrans configurés : " + p.getProperty(SallesProperties.NB_ECRAN));
+		try {
+			GraphicsDevice[] screens = GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices();
+			for (GraphicsDevice screen : screens) {
+				DisplayMode mode = screen.getDisplayMode();
+				LOG.info("Écran détecté : " + screen.getIDstring() + " " + mode.getWidth() + "x" + mode.getHeight()
+						+ " " + mode.getRefreshRate() + " Hz");
+			}
+		} catch (HeadlessException e) {
+			LOG.warning("Aucun écran détecté (mode sans affichage)");
 		}
 	}
 

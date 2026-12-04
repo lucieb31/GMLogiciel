@@ -29,7 +29,8 @@ C:\Toulousescape\
     │   ├── DING.mp3               son d'arrivée d'un indice
     │   ├── alarm.mp3              alarme
     │   └── close.png, start.png, stop.png, …   icônes du logiciel
-    └── LogicielGM_<date>.log      journaux, créés automatiquement
+    └── logs\                      journaux, créés automatiquement
+        └── LogicielGM_<date>_<heure>_0.log
 ```
 
 Dans cet exemple, la salle a pour pseudo `TP`. Pour une autre salle, remplacer `TP` par son pseudo, par exemple `RT`. Le pseudo doit être **identique** à trois endroits :
@@ -43,6 +44,16 @@ Dans cet exemple, la salle a pour pseudo `TP`. Pour une autre salle, remplacer `
 salle.selected=TP
 first_start=false
 ```
+
+Deux lignes facultatives règlent les journaux :
+
+```
+log.level=INFO
+log.retention.days=14
+```
+
+- `log.level` : `INFO` par défaut. `FINE` écrit plus de détails, à activer pour enquêter sur un problème.
+- `log.retention.days` : les journaux plus anciens que ce nombre de jours (14 par défaut) sont supprimés au lancement.
 
 ### Où mettre chaque fichier
 
@@ -87,10 +98,12 @@ Pour installer une salle qui existe déjà sur un autre poste, il suffit de copi
 
 Remplacer seulement le JAR, et mettre à jour le raccourci si le nom du fichier change. **Ne pas toucher au dossier `resources\`**, qui contient la configuration et les données de la salle.
 
-Avant une mise à jour, une copie de sauvegarde de `resources\` (sans les `.log`) est conseillée.
+Avant une mise à jour, une copie de sauvegarde de `resources\` (sans le dossier `logs\`) est conseillée.
+
+À partir de la version 32, les anciens journaux `resources\LogicielGM_<date>.log` sont déplacés automatiquement dans `resources\logs\` au premier lancement.
 
 ## 6. En cas de problème
 
 - **Icônes manquantes, ou salle introuvable** : le logiciel n'a pas été lancé depuis le bon dossier (voir la section 3).
 - **Une musique ou un indice ne se joue pas** : vérifier que le fichier est bien dans `resources\<pseudo>\`, avec exactement le nom indiqué dans la configuration (majuscules, espaces, accents).
-- **Pour signaler un problème**, envoyer le dernier fichier `resources\LogicielGM_<date>.log`.
+- **Pour signaler un problème**, ouvrir le menu Configuration > « Ouvrir le dossier des logs », puis envoyer le fichier `LogicielGM_<date>_<heure>_0.log` du lancement concerné. Il indique l'heure du problème. Les journaux ne contiennent ni le nom ni le téléphone complet des clients.

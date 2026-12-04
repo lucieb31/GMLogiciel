@@ -133,6 +133,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Clic Modifier (paiement)");
 				showPaymentDialog(chronoPanel);
 			}
 		});
@@ -143,6 +144,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Clic Incident" + chronoInfo());
 				showIncidentDialog(chronoPanel);
 			}
 		});
@@ -176,6 +178,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 				@Override
 				public void actionPerformed(ActionEvent e) {
+					LOG.info("Clic Préambule" + chronoInfo());
 					String musicToPlay = salle.getPreambuleMusic();
 					preambuleMusicThread = new Thread(new Runnable() {
 						
@@ -202,6 +205,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Clic Start" + (isPaused ? " (reprise après pause)" : "") + chronoInfo());
 				soundButton.setEnabled(false);
 				startButton.setEnabled(false);
 				pauseButton.setEnabled(true);
@@ -274,6 +278,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Clic Pause" + chronoInfo());
 				pauseButton.setEnabled(false);
 				startButton.setEnabled(true);
 				stopButton.setEnabled(true);
@@ -289,6 +294,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Clic Stop" + chronoInfo() + ", indices comptés : " + session.getIndiceCount());
 				paymentDialogFirstTime = true;
 				paymentRegistered = false;
 				musicNumber = 0;
@@ -337,6 +343,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Clic Musique suivante" + chronoInfo());
 				player.stop();
 				currentMusicThread.interrupt();
 				
@@ -382,6 +389,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Clic Rafraîchir la musique" + chronoInfo());
 				LOG.fine("Rafraîchir la musique, numéro " + musicNumber);
 				if ((musicNumber - 1) < salle.getAmbianceMusique().split(";").length) {
 					String musicToPlay = salle.getAmbianceMusique().split(";")[musicNumber - 1];
@@ -448,6 +456,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Clic Recherche de session");
 				getSessionFromWebsite();
 			}
 		});
@@ -468,7 +477,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				LOG.fine("Durée du chrono saisie : " + txtField.getText());
+				LOG.info("Durée du chrono validée : " + txtField.getText() + " min");
 				chrono.setTime(Integer.valueOf(txtField.getText()));
 			}
 		});
@@ -510,6 +519,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Pénalité : -" + txtField2.getText() + " min" + chronoInfo());
 				chrono.removeTime(Integer.valueOf(txtField2.getText()));
 			}
 		});
@@ -520,6 +530,7 @@ public class ChronoPanel extends JPanel implements TimerListener {
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Bonus : +" + txtField2.getText() + " min" + chronoInfo());
 				chrono.addTime(Integer.valueOf(txtField2.getText()));
 			}
 		});
@@ -818,11 +829,13 @@ public class ChronoPanel extends JPanel implements TimerListener {
 	}
 
 	public void setPlayable(boolean enabled) {
+		LOG.info("Session hors ligne : " + (enabled ? "activée" : "désactivée"));
 		this.soundButton.setEnabled(enabled);
 		this.startButton.setEnabled(enabled);
 		updateInfosButton.setEnabled(false);
 	}
 	public void deactivateBeginMusic() {
+		LOG.info("Musique de lancement désactivée");
 		this.firstLaunch = false;
 	}
 	public void showPaymentDialog(ChronoPanel chronoPanel) {
@@ -832,6 +845,11 @@ public class ChronoPanel extends JPanel implements TimerListener {
 	public void showIncidentDialog(ChronoPanel chronoPanel) {
 		IncidentDialog dialog = new IncidentDialog(getParent(), session);
 		dialog.openDialog();
+	}
+
+	/** Temps affiché au chrono, pour les logs. */
+	private String chronoInfo() {
+		return " (chrono " + Chrono.formatTime(chrono.getCurrentTime()) + ")";
 	}
 
 	private void interruptPreambuleMusic() {

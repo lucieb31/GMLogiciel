@@ -98,6 +98,7 @@ public class AudioOutputUI extends JDialog {
 			public void actionPerformed(ActionEvent e) {
 				String name = (String) combo_music.getSelectedItem();
 				Properties properties = currentSalle.getProperties();
+				LOG.info("Sortie audio choisie : " + name);
 				properties.setProperty(SallesProperties.MUSIC_OUTPUT, name);
 				music.setCurrentOut(name);
 				indice.setCurrentOut(name);
@@ -125,6 +126,7 @@ public class AudioOutputUI extends JDialog {
 
 					@Override
 					public void run() {
+						LOG.info("Test de la sortie audio : " + combo.getSelectedItem());
 						player.setCurrentOut((String) combo.getSelectedItem());
 						player.play("tools\\DING.mp3");
 					}

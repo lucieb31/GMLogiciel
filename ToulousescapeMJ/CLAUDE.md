@@ -29,7 +29,7 @@ La livraison est un JAR exécutable unique, dépendances incluses (exemple : `..
 build-jar.bat 32
 ```
 
-Cette commande crée `GMLogiciel/toulousescape_v32.jar`. Le script :
+Cette commande crée `GMLogiciel/toulousescape_v32.jar`. Avant de construire, mettre à jour [util/Version.java](src/fr/toulousescape/util/Version.java) : `NUMERO` (le même numéro que celui passé au script) et `LIVRAISON` (date de livraison, `aaaamm`). La version est écrite dans le log au démarrage. Le script :
 - compile `src/` avec `javac --release 17`, car les postes de prod ont Java 17 ou plus ;
 - extrait dans le JAR tous les JAR de `libs/`, sauf les `-sources`, `-javadoc` et `-junit`. Cela garde les fichiers `META-INF/services` de mp3spi, sans lesquels les MP3 ne se lisent pas ;
 - travaille dans `build/` (ignoré par git), qu'il supprime à la fin.
@@ -44,7 +44,7 @@ Toutes les données sont sous une **racine** donnée par `util/ResourcePaths`. `
 
 Tous les `.properties` sont lus et écrits en UTF-8 par `util/PropertiesFiles` : ne pas utiliser `FileReader` ou `FileWriter` directement. Un ancien fichier en Cp1252 est converti en UTF-8 à sa première lecture, et l'original est gardé sous `<fichier>.cp1252.bak`.
 
-- `<racine>/config.properties` : `first_start` et `salle.selected` (pseudo de la salle active), lus par `LoadConfig`.
+- `<racine>/config.properties` : `first_start` et `salle.selected` (pseudo de la salle active), lus par `LoadConfig`, et les réglages facultatifs des logs, lus par `LogSetup` (voir plus bas).
 - `<racine>/<pseudo>.properties` : la configuration de la salle (clés définies dans `util/SallesProperties` : écrans, musiques, couleurs, sortie audio, nombre d'indices et d'énigmes).
 - `<racine>/<pseudo>/enigmes.properties` et `indices.properties` : énigmes et indices (clés indexées `<i>.desc`, `<i>.link`, …), plus les images et les MP3 des indices et des musiques.
 - `<racine>/tools/*.png`, `DING.mp3`, `alarm.mp3` : les icônes de l'interface (`util/Images`, via `ResourcePaths.TOOLS`) et les sons système.
@@ -55,7 +55,13 @@ Ce sont des données propres à chaque poste ou salle, à ne pas versionner. Au 
 
 **Salles de test** : tout dossier sous `GMLogiciel/resources/` qui a la même organisation est une racine de test, par exemple `resources/RT_test/` pour la salle RT. Les configurations VS Code « Main - TP » (racine par défaut, `resources/`) et « Main - RT_test » (`-Dtoulousescape.resources=resources/RT_test`) les lancent depuis `GMLogiciel/`. Pour ajouter une salle de test, créer `resources/<NomTest>/`, puis dupliquer une configuration dans les deux `launch.json` (`ToulousescapeMJ/.vscode/` et `GMLogiciel/.vscode/`).
 
-Les logs sont écrits dans `<racine>/LogicielGM_<date>.log` (`java.util.logging`, configuré dans `Main`).
+**Logs** (`java.util.logging`, configuré une seule fois par `util/LogSetup.init()`, en première ligne de `Main`) :
+- un fichier par lancement dans `<racine>/logs/LogicielGM_<aaaa-mm-jj_hh-mm-ss>_<n>.log`, en UTF-8, 10 Mo au plus par fichier et 5 fichiers au plus ;
+- réglages facultatifs dans `<racine>/config.properties` : `log.level` (`INFO` par défaut, `FINE` pour le détail) et `log.retention.days` (14 par défaut). Au lancement, les logs plus anciens sont supprimés, et les anciens logs de la racine sont déplacés dans `logs/` ;
+- les exceptions non attrapées (thread Swing, timers, threads) sont journalisées ;
+- menu Configuration > « Ouvrir le dossier des logs ».
+
+Chaque classe déclare `private static final Logger LOG = Logger.getLogger(MaClasse.class.getName());`. Ne pas utiliser `System.out` ni `printStackTrace`, mais `LOG.log(Level.SEVERE, "contexte", e)`. **RGPD** : ne jamais journaliser le nom, le commentaire ni la réponse brute du site ; le téléphone est masqué (`ChronoPanel.maskPhone`). Le polling `wstescape` n'écrit une ligne en INFO que si la réponse change.
 
 ## Architecture
 

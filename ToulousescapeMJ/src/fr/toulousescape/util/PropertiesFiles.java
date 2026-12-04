@@ -47,6 +47,7 @@ public final class PropertiesFiles {
 			text = text.substring(1);
 		}
 		props.load(new StringReader(text));
+		LOGGER.fine("Lecture de " + file.getPath() + " : " + props.size() + " entrées");
 	}
 
 	/** Ecrit props dans le fichier, en UTF-8. */
@@ -54,6 +55,7 @@ public final class PropertiesFiles {
 		try (Writer writer = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
 			props.store(writer, comment);
 		}
+		LOGGER.info("Écriture de " + file.getPath() + " : " + props.size() + " entrées");
 	}
 
 	private static String readText(File file) throws IOException {

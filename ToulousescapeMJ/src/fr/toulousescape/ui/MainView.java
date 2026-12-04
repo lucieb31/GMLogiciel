@@ -1,11 +1,15 @@
 package fr.toulousescape.ui;
 
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
+import java.io.IOException;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import javax.swing.BorderFactory;
@@ -17,6 +21,7 @@ import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.border.Border;
@@ -25,6 +30,7 @@ import javax.swing.border.EtchedBorder;
 import fr.toulousescape.util.Chrono;
 import fr.toulousescape.util.Images;
 import fr.toulousescape.util.IndiceManager;
+import fr.toulousescape.util.LogSetup;
 import fr.toulousescape.util.Salle;
 import fr.toulousescape.util.Session;
 
@@ -158,6 +164,7 @@ public class MainView extends JFrame {
 			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
+				LOG.info("Menu Configuration > Musiques");
 				new MusicUI(salle,(ChronoPanel) chronoPanel);
 			}
 		});
@@ -169,6 +176,7 @@ public class MainView extends JFrame {
 			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
+				LOG.info("Menu Configuration > Sortie audio");
 				new AudioOutputUI(salle);
 			}
 		});
@@ -180,6 +188,7 @@ public class MainView extends JFrame {
 			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
+				LOG.info("Menu Configuration > Session hors ligne");
 				allowNoSynchroSession();
 			}
 		});
@@ -191,10 +200,22 @@ public class MainView extends JFrame {
 			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
+				LOG.info("Menu Configuration > Désactiver la musique de lancement");
 				deactivateBeginMusic();
 			}
 		});
 		configMenu.add(noStartItem);
+
+		JMenuItem logsItem = new JMenuItem("Ouvrir le dossier des logs");
+		logsItem.setToolTipText(new File(LogSetup.LOG_DIR).getAbsolutePath());
+		logsItem.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				openLogsFolder();
+			}
+		});
+		configMenu.add(logsItem);
 
 		
 		final JFrame parent = this;
@@ -205,6 +226,7 @@ public class MainView extends JFrame {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Menu Salle > Créer une salle");
 				ManageSalleDialog dialog = new ManageSalleDialog(parent, null);
 				dialog.openAsCreate();
 			}
@@ -218,6 +240,7 @@ public class MainView extends JFrame {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Menu Administration > Énigmes");
 				AdminEnigmesDialog dialog = new AdminEnigmesDialog(indiceManager, parent);
 				//dialog.openAsCreate();
 			}
@@ -229,6 +252,7 @@ public class MainView extends JFrame {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				LOG.info("Menu Administration > Indices");
 				AdminIndicesDialog indicesDialog = new AdminIndicesDialog(indiceManager, parent);
 				//indicesDialog.openAsUpdate();
 			}
@@ -241,6 +265,17 @@ public class MainView extends JFrame {
 		setJMenuBar(menuBar);
 	}
 	
+	private void openLogsFolder() {
+		File dir = new File(LogSetup.LOG_DIR);
+		LOG.info("Menu Configuration > Ouvrir le dossier des logs : " + dir.getAbsolutePath());
+		try {
+			Desktop.getDesktop().open(dir);
+		} catch (IOException | RuntimeException e) {
+			LOG.log(Level.WARNING, "Ouverture du dossier des logs impossible", e);
+			JOptionPane.showMessageDialog(this, "Impossible d'ouvrir le dossier des logs :\n" + dir.getAbsolutePath());
+		}
+	}
+
 	public void allowNoSynchroSession() {
 		((ChronoPanel) chronoPanel).setPlayable(true);
 	}

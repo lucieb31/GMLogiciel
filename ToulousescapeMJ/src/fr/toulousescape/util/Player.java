@@ -65,6 +65,8 @@ public class Player {
 	}
 
 	public void play(String url) {
+		long startMs = System.currentTimeMillis();
+		LOG.info("Lecture : " + url + " (sortie " + _currentOut + ")");
 		try {
 			
 			Mixer mixer = AudioSystem.getMixer(_audioOut.get(_currentOut));
@@ -119,6 +121,7 @@ public class Player {
 			}
 
 			_pause = false;
+			LOG.info("Fin de lecture : " + url + " après " + (System.currentTimeMillis() - startMs) / 1000 + " s");
 			
 		} catch (UnsupportedAudioFileException | IOException | LineUnavailableException | IllegalArgumentException e1) {
 			LOG.log(Level.SEVERE, "Lecture impossible : " + url + " (sortie " + _currentOut + ")", e1);
@@ -127,6 +130,7 @@ public class Player {
 	
 	public void stop()
 	{
+		LOG.info("Arrêt du son (" + lines.size() + " ligne(s) audio ouverte(s))");
 		for (SourceDataLine line : lines) {
 			line.stop();
 			line.flush();

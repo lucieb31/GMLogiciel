@@ -1,5 +1,7 @@
 package fr.toulousescape.ui;
 
+import java.util.logging.Logger;
+
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -18,6 +20,8 @@ import fr.toulousescape.util.Player;
 import fr.toulousescape.util.Salle;
 
 public class MusicUI extends JDialog {
+
+	private static final Logger LOG = Logger.getLogger(MusicUI.class.getName());
 
 	private static final long serialVersionUID = -2113163270768489618L;
 
@@ -58,6 +62,7 @@ public class MusicUI extends JDialog {
 
 				@Override
 				public void actionPerformed(ActionEvent e) {
+					LOG.info("Forcer l'arrêt de la musique " + idx);
 					threadsList.get(idx).stop();
 					buttonsList.get(idx).setText("Stoppé");
 					buttonsList.get(idx).setEnabled(false);
